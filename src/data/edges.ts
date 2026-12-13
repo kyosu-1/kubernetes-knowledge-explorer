@@ -1,0 +1,101 @@
+import type { K8sEdge } from '../types';
+
+export const EDGES: K8sEdge[] = [
+  // Control Plane internal
+  { from: 'cluster-architecture', to: 'apiserver', kind: 'foundation', label: '中枢ハブ' },
+  { from: 'cluster-architecture', to: 'node', kind: 'foundation', label: '実行基盤' },
+  { from: 'apiserver', to: 'etcd', kind: 'foundation', label: '状態永続化' },
+  { from: 'scheduler', to: 'apiserver', kind: 'foundation', label: '未配置Pod監視・Bind' },
+  { from: 'controller-manager', to: 'apiserver', kind: 'foundation', label: '調整ループ実行' },
+  { from: 'cloud-controller-manager', to: 'apiserver', kind: 'related', label: 'クラウドAPI連携' },
+  { from: 'kubectl', to: 'apiserver', kind: 'foundation', label: '宣言的API操作' },
+
+  // Node & Runtime
+  { from: 'kubelet', to: 'apiserver', kind: 'foundation', label: 'PodSpec監視・状態報告' },
+  { from: 'node', to: 'kubelet', kind: 'foundation', label: 'エージェント常駐' },
+  { from: 'node', to: 'kube-proxy', kind: 'related', label: 'Service転送常駐' },
+  { from: 'kubelet', to: 'cri', kind: 'foundation', label: 'gRPCでコンテナ操作' },
+  { from: 'cri', to: 'cgroups-namespaces', kind: 'foundation', label: '隔離・リソース強制' },
+  { from: 'kubelet', to: 'cni', kind: 'foundation', label: 'Podネットワーク接続' },
+  { from: 'kubelet', to: 'csi', kind: 'foundation', label: 'ボリュームマウント' },
+  { from: 'kubelet', to: 'pod', kind: 'foundation', label: 'コンテナ起動・Probe監視' },
+
+  // Workloads hierarchy
+  { from: 'deployment', to: 'replicaset', kind: 'foundation', label: '世代管理・所有' },
+  { from: 'replicaset', to: 'pod', kind: 'foundation', label: 'レプリカ数維持' },
+  { from: 'statefulset', to: 'pod', kind: 'foundation', label: '連番IDで順序管理' },
+  { from: 'daemonset', to: 'pod', kind: 'foundation', label: '各Nodeへ1つ配置' },
+  { from: 'daemonset', to: 'node', kind: 'related', label: '全/対象Nodeに追従' },
+  { from: 'cronjob', to: 'job', kind: 'foundation', label: '定期スケジュール生成' },
+  { from: 'job', to: 'pod', kind: 'foundation', label: '完了まで実行保証' },
+  { from: 'pod', to: 'container-lifecycle', kind: 'foundation', label: '起動・Probe・終了制御' },
+  { from: 'controller-manager', to: 'deployment', kind: 'related', label: '標準コントローラ実行' },
+  { from: 'controller-manager', to: 'replicaset', kind: 'related', label: '標準コントローラ実行' },
+  { from: 'controller-manager', to: 'job', kind: 'related', label: '標準コントローラ実行' },
+
+  // Scheduling & Scaling
+  { from: 'labels-selectors', to: 'replicaset', kind: 'foundation', label: '対象Pod選択' },
+  { from: 'labels-selectors', to: 'service', kind: 'foundation', label: '振り分け先Pod選択' },
+  { from: 'labels-selectors', to: 'network-policy', kind: 'related', label: '通信許可対象を指定' },
+  { from: 'scheduler', to: 'resources', kind: 'foundation', label: 'Requests基準で配置判定' },
+  { from: 'scheduler', to: 'taints-tolerations', kind: 'foundation', label: '配置拒否・許容を評価' },
+  { from: 'scheduler', to: 'affinity', kind: 'foundation', label: '配置優先度・AZ分散評価' },
+  { from: 'taints-tolerations', to: 'node', kind: 'related', label: 'Node側へTaint付与' },
+  { from: 'resources', to: 'cgroups-namespaces', kind: 'foundation', label: 'Limitsをcgroupで強制' },
+  { from: 'hpa', to: 'deployment', kind: 'foundation', label: 'replicasを自動増減' },
+  { from: 'hpa', to: 'statefulset', kind: 'related', label: 'replicasを自動増減' },
+  { from: 'hpa', to: 'resources', kind: 'related', label: 'Requests比で使用率算出' },
+  { from: 'pdb', to: 'pod', kind: 'related', label: '計画停止時の最低稼働保護' },
+  { from: 'pdb', to: 'node', kind: 'related', label: 'drain時の同時退去を抑制' },
+
+  // Networking
+  { from: 'service', to: 'endpointslice', kind: 'foundation', label: 'Ready Pod IPを管理' },
+  { from: 'endpointslice', to: 'pod', kind: 'foundation', label: '健全Podを登録' },
+  { from: 'container-lifecycle', to: 'endpointslice', kind: 'related', label: 'Readiness結果で登録/除外' },
+  { from: 'kube-proxy', to: 'endpointslice', kind: 'foundation', label: 'DNAT/負荷分散ルール同期' },
+  { from: 'service', to: 'dns-service', kind: 'foundation', label: 'クラスタ内DNS名解決' },
+  { from: 'service', to: 'headless-service', kind: 'related', label: 'clusterIP: None 形態' },
+  { from: 'statefulset', to: 'headless-service', kind: 'foundation', label: 'Pod固定DNS名を提供' },
+  { from: 'ingress', to: 'service', kind: 'foundation', label: 'L7ルールで内部転送' },
+  { from: 'gateway-api', to: 'service', kind: 'foundation', label: 'HTTPRouteから内部転送' },
+  { from: 'ingress', to: 'gateway-api', kind: 'related', label: '次世代標準へ移行' },
+  { from: 'network-policy', to: 'cni', kind: 'foundation', label: 'CNIが通信制御を強制' },
+  { from: 'service-topology', to: 'cni', kind: 'foundation', label: 'IP-per-Podモデル実装' },
+  { from: 'cloud-controller-manager', to: 'service', kind: 'related', label: 'LoadBalancer型を連携作成' },
+
+  // Storage & Config
+  { from: 'pod', to: 'volume', kind: 'foundation', label: 'コンテナへマウント' },
+  { from: 'volume', to: 'pvc', kind: 'foundation', label: '永続ディスク要求を参照' },
+  { from: 'statefulset', to: 'pvc', kind: 'foundation', label: 'Podごとに専用PVC生成' },
+  { from: 'pvc', to: 'pv', kind: 'foundation', label: '1対1でバインド' },
+  { from: 'pvc', to: 'storageclass', kind: 'foundation', label: '動的プロビジョニング指定' },
+  { from: 'storageclass', to: 'csi', kind: 'foundation', label: '実ディスク作成を委譲' },
+  { from: 'csi', to: 'pv', kind: 'foundation', label: 'PVを自動生成' },
+  { from: 'volume', to: 'configmap', kind: 'related', label: '設定ファイルとして注入' },
+  { from: 'volume', to: 'secret', kind: 'related', label: 'tmpfsで機密注入' },
+  { from: 'pod', to: 'configmap', kind: 'related', label: '環境変数として注入' },
+  { from: 'pod', to: 'secret', kind: 'related', label: '環境変数・認証情報注入' },
+
+  // Security & Access
+  { from: 'namespace', to: 'pod', kind: 'related', label: '論理スコープで分離' },
+  { from: 'namespace', to: 'rbac', kind: 'related', label: 'Role/Bindingの適用境界' },
+  { from: 'namespace', to: 'pod-security', kind: 'foundation', label: 'ラベルでPSSレベル適用' },
+  { from: 'pod', to: 'serviceaccount', kind: 'foundation', label: 'ワークロードIDを付与' },
+  { from: 'rbac', to: 'serviceaccount', kind: 'foundation', label: 'APIアクセス権限を付与' },
+  { from: 'apiserver', to: 'rbac', kind: 'foundation', label: '認可フェーズで評価' },
+  { from: 'apiserver', to: 'admission-control', kind: 'foundation', label: '永続化前に検証・補完' },
+  { from: 'admission-control', to: 'pod-security', kind: 'foundation', label: '組み込みAdmissionで強制' },
+  { from: 'pod-security', to: 'security-context', kind: 'foundation', label: '安全な実行設定を検証' },
+  { from: 'pod', to: 'security-context', kind: 'related', label: 'UID/Capabilities等を指定' },
+  { from: 'certificates', to: 'apiserver', kind: 'foundation', label: '内部mTLS・クライアント認証' },
+  { from: 'certificates', to: 'etcd', kind: 'related', label: 'ピア・クライアントmTLS' },
+
+  // Extensibility & Ops
+  { from: 'crd', to: 'apiserver', kind: 'foundation', label: 'カスタムAPIを動的登録' },
+  { from: 'operator', to: 'crd', kind: 'foundation', label: 'CRを監視して運用自動化' },
+  { from: 'operator', to: 'controller-manager', kind: 'related', label: '同一の調整ループ設計' },
+  { from: 'gateway-api', to: 'crd', kind: 'related', label: 'CRD群としてクラスタ導入' },
+  { from: 'garbage-collection', to: 'deployment', kind: 'related', label: 'ownerReferencesで連鎖削除' },
+  { from: 'garbage-collection', to: 'controller-manager', kind: 'foundation', label: 'GCコントローラが処理' },
+  { from: 'kubectl', to: 'crd', kind: 'related', label: '標準リソース同様に操作' },
+];
