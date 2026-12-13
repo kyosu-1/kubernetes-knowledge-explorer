@@ -1464,3 +1464,376 @@ mark {
   border-color: #0f766e;
   color: #fffdf8;
 }
+
+/* Deep Dive: First Principles & Failure Simulator */
+.deep-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.deep-sidebar {
+  position: sticky;
+  top: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--paper-muted);
+  display: grid;
+  gap: 6px;
+}
+
+.deep-sidebar h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.deep-nav-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 10px;
+  text-align: left;
+  background: var(--paper);
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.deep-nav-btn:hover {
+  border-color: var(--edge);
+}
+
+.deep-nav-btn.active {
+  background: var(--accent-wash);
+  border-color: #9cb9e8;
+  color: #162e59;
+}
+
+.deep-nav-btn strong {
+  display: block;
+  font-size: 12.8px;
+  line-height: 1.35;
+}
+
+.deep-nav-btn small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.deep-num {
+  font: 700 12px/1 var(--mono);
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: #dce7f8;
+  color: #1d3f7a;
+  flex-shrink: 0;
+}
+
+.sim-nav-btn.active {
+  background: #fef3c7;
+  border-color: #e3b963;
+  color: #78350f;
+}
+
+.principle-hero,
+.sim-hero {
+  border: 1px solid #c5d5ee;
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, #eef4fd, #faf7ef);
+}
+
+.sim-hero {
+  border-color: #e5c68e;
+  background: linear-gradient(135deg, #fef6e4, #faf5ea);
+}
+
+.principle-kicker,
+.sim-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: #244a8c;
+  margin-bottom: 6px;
+}
+
+.sim-kicker {
+  color: #9a3412;
+}
+
+.principle-hero h2,
+.sim-hero h2 {
+  margin: 0;
+  font: 700 24px/1.25 var(--serif);
+  color: #162847;
+}
+
+.principle-question {
+  margin: 10px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e4280;
+}
+
+.principle-tagline {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.myth-list {
+  display: grid;
+  gap: 12px;
+}
+
+.myth-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.myth-box,
+.reality-box {
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.myth-box {
+  background: #faf0f0;
+  border: 1px solid #e7c6c9;
+}
+
+.reality-box {
+  background: #ecf7f0;
+  border: 1px solid #b8dfca;
+}
+
+.myth-label,
+.reality-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.myth-label {
+  background: #f5d8dc;
+  color: #8c2431;
+}
+
+.reality-label {
+  background: #cfeede;
+  color: #1a5c3a;
+}
+
+.myth-box p,
+.reality-box p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.deep-node-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.deep-node-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  background: var(--paper-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.deep-node-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.deep-node-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* Simulator Boxes */
+.sim-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.sim-box {
+  border-radius: 12px;
+  padding: 15px 17px;
+}
+
+.sim-box h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sim-box ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.sim-alive {
+  background: #edf8f1;
+  border: 1px solid #a8dabf;
+}
+
+.sim-alive h3 {
+  color: #175c38;
+}
+
+.sim-stopped {
+  background: #fdf1f2;
+  border: 1px solid #e7bcc1;
+}
+
+.sim-stopped h3 {
+  color: #8c2431;
+}
+
+.sim-timeline {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.essence-callout {
+  border: 1px solid #9cb9e8;
+  border-left: 4px solid #244a8c;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  background: #eef4fd;
+}
+
+.essence-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1c3d78;
+  margin-bottom: 6px;
+}
+
+.essence-callout p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #172742;
+}
+
+/* Why & Under-the-Hood Card inside ReaderPage */
+.insight-card {
+  border: 1px solid #bfd3f0;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  background: linear-gradient(180deg, #f3f7fe, #fffdf8);
+  box-shadow: var(--shadow-sm);
+}
+
+.insight-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.insight-card-head h2 {
+  margin: 0;
+  font: 700 17px/1.3 var(--serif);
+  color: #193668;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.insight-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.insight-block {
+  border: 1px solid #d7e3f5;
+  border-radius: 9px;
+  padding: 12px 14px;
+  background: rgba(255, 253, 248, 0.92);
+}
+
+.insight-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #214585;
+  margin-bottom: 6px;
+}
+
+.insight-block p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.mental-model-bar {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #e8f0fc;
+  color: #18325e;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+@media (max-width: 960px) {
+  .deep-layout {
+    grid-template-columns: 1fr;
+  }
+  .deep-sidebar {
+    position: static;
+  }
+  .myth-pair,
+  .sim-compare-grid,
+  .insight-grid {
+    grid-template-columns: 1fr;
+  }
+}

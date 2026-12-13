@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Compass,
   FileCheck2,
   Info,
   Layers,
@@ -26,12 +27,16 @@ import { ReaderPage } from './components/ReaderPage';
 import { CoverageDialog } from './components/CoverageDialog';
 import { NoticesDialog } from './components/NoticesDialog';
 import { GuidedFlowBar, TroubleshootBar } from './components/FlowAndTroubleshootBar';
+import { PrinciplesPage } from './components/PrinciplesPage';
 
-type PageMode = 'overview' | 'reader';
+type PageMode = 'overview' | 'reader' | 'principles';
 const LEARNED_STORAGE_KEY = 'k8s-ke-learned:v1';
 
 function parseHash(): { page: PageMode; nodeId: string | null } {
   const hash = window.location.hash.replace(/^#/, '');
+  if (hash === 'principles' || hash.startsWith('principles/')) {
+    return { page: 'principles', nodeId: null };
+  }
   if (hash.startsWith('spec/')) {
     const id = decodeURIComponent(hash.slice('spec/'.length));
     if (NODE_MAP[id]) {
@@ -202,6 +207,24 @@ export function App() {
     window.location.hash = 'overview';
   };
 
+  const openPrinciples = () => {
+    setPage('principles');
+    window.location.hash = 'principles';
+  };
+
+  const focusNodeOnOverview = (id: string) => {
+    if (NODE_MAP[id]?.category === 'ecosystem') {
+      setShowEcosystem(true);
+    }
+    setActiveFlow(null);
+    setActiveTroubleshoot(null);
+    setActiveCategory(null);
+    setViewMode('near');
+    setSelectedId(id);
+    setPage('overview');
+    window.location.hash = 'overview';
+  };
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().catch(() => {});
@@ -301,6 +324,15 @@ export function App() {
             onClick={() => openReader(activeNode.id)}
           >
             仕様詳細（{activeNode.name}）
+          </button>
+          <button
+            type="button"
+            aria-current={page === 'principles' ? 'page' : undefined}
+            onClick={openPrinciples}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+          >
+            <Compass size={14} />
+            本質・設計原理
           </button>
         </nav>
 
@@ -570,6 +602,12 @@ export function App() {
             <span>出典: kubernetes/website (CC BY 4.0)</span>
           </footer>
         </main>
+      ) : page === 'principles' ? (
+        <PrinciplesPage
+          onBackToOverview={openOverview}
+          onOpenNode={openReader}
+          onFocusOnGraph={focusNodeOnOverview}
+        />
       ) : (
         <ReaderPage
           node={activeNode}
@@ -577,6 +615,7 @@ export function App() {
           onToggleLearned={toggleLearned}
           onBackToOverview={openOverview}
           onNavigateNode={(id) => openReader(id)}
+          onOpenPrinciples={openPrinciples}
         />
       )}
 

@@ -6,15 +6,19 @@ import {
   Check,
   CheckCircle2,
   Circle,
+  Compass,
   Copy,
+  Cpu,
   ExternalLink,
   Languages,
+  Lightbulb,
   MessageSquarePlus,
   Scale,
   Search,
+  Sparkles,
   Terminal,
 } from 'lucide-react';
-import { CATEGORY_MAP, COMPARISONS, EDGES, NODE_MAP } from '../data';
+import { CATEGORY_MAP, COMPARISONS, DEEP_INSIGHTS, EDGES, NODE_MAP } from '../data';
 import type { BundledDocData, K8sNode } from '../types';
 import { MermaidDiagram } from './MermaidDiagram';
 import { InlineMarkdown } from './InlineMarkdown';
@@ -28,6 +32,7 @@ interface ReaderPageProps {
   onToggleLearned: (id: string) => void;
   onBackToOverview: () => void;
   onNavigateNode: (id: string) => void;
+  onOpenPrinciples: () => void;
 }
 
 const MEMO_STORAGE_PREFIX = 'k8s-ke-memos:v1:';
@@ -38,6 +43,7 @@ export function ReaderPage({
   onToggleLearned,
   onBackToOverview,
   onNavigateNode,
+  onOpenPrinciples,
 }: ReaderPageProps) {
   const [tab, setTab] = useState<ReaderTab>('guide');
   const [langMode, setLangMode] = useState<LangMode>('both');
@@ -132,6 +138,8 @@ export function ReaderPage({
   const matchingComparisons = useMemo(() => {
     return COMPARISONS.filter((cmp) => cmp.nodeIds.includes(node.id));
   }, [node.id]);
+
+  const deepInsight = DEEP_INSIGHTS[node.id];
 
   const filteredBlocks = useMemo(() => {
     if (!docData) return [];
@@ -269,6 +277,49 @@ export function ReaderPage({
                     <InlineMarkdown text={node.explanation} />
                   </p>
                 </section>
+
+                {deepInsight && (
+                  <section className="insight-card">
+                    <div className="insight-card-head">
+                      <h2>
+                        <Sparkles size={16} />
+                        設計の本質：なぜ存在し、裏側でどう動くか
+                      </h2>
+                      <button
+                        type="button"
+                        style={{ fontSize: 11.5, padding: '4px 9px' }}
+                        onClick={onOpenPrinciples}
+                      >
+                        <Compass size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+                        6大設計原理へ
+                      </button>
+                    </div>
+                    <div className="insight-grid">
+                      <div className="insight-block">
+                        <div className="insight-label">
+                          <Lightbulb size={13} />
+                          なぜ存在するのか（設計上の必然性）
+                        </div>
+                        <p>
+                          <InlineMarkdown text={deepInsight.whyItExists} />
+                        </p>
+                      </div>
+                      <div className="insight-block">
+                        <div className="insight-label">
+                          <Cpu size={13} />
+                          裏側の内部実装（Under the Hood）
+                        </div>
+                        <p>
+                          <InlineMarkdown text={deepInsight.underTheHood} />
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mental-model-bar">
+                      <strong>メンタルモデル:</strong>{' '}
+                      <InlineMarkdown text={deepInsight.mentalModel} />
+                    </div>
+                  </section>
+                )}
 
                 {node.pitfalls && node.pitfalls.length > 0 && (
                   <section className="pitfall-box">
