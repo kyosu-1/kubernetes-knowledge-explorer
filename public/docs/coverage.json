@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-13T06:58:16.235Z",
+  "generatedAt": "2026-12-13T07:12:41.836Z",
   "sourceCommit": "6bb39a91f6ba9287f752d4b8e71edf7ea553d748",
-  "totalNodes": 52,
-  "enCount": 52,
-  "jaCount": 49,
+  "totalNodes": 60,
+  "enCount": 60,
+  "jaCount": 56,
   "entries": [
     {
       "id": "cluster-architecture",
@@ -33,10 +33,10 @@
       "category": "control-plane",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 136,
+      "blockCount": 121,
       "enUrl": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/",
       "jaUrl": "https://kubernetes.io/ja/docs/tasks/administer-cluster/configure-upgrade-etcd/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（136ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（121ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "scheduler",
@@ -66,10 +66,10 @@
       "category": "control-plane",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 67,
+      "blockCount": 56,
       "enUrl": "https://kubernetes.io/docs/concepts/architecture/cloud-controller/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/architecture/cloud-controller/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（67ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（56ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "node",
@@ -77,10 +77,10 @@
       "category": "node-runtime",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 109,
+      "blockCount": 92,
       "enUrl": "https://kubernetes.io/docs/concepts/architecture/nodes/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/architecture/nodes/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（109ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（92ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "kubelet",
@@ -108,10 +108,10 @@
       "category": "node-runtime",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 118,
+      "blockCount": 92,
       "enUrl": "https://kubernetes.io/docs/setup/production-environment/container-runtimes/",
       "jaUrl": "https://kubernetes.io/ja/docs/setup/production-environment/container-runtimes/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（118ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（92ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "cgroups-namespaces",
@@ -130,10 +130,10 @@
       "category": "workloads",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 101,
+      "blockCount": 97,
       "enUrl": "https://kubernetes.io/docs/concepts/workloads/pods/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/workloads/pods/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（101ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（97ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "container-lifecycle",
@@ -141,10 +141,10 @@
       "category": "workloads",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 141,
+      "blockCount": 96,
       "enUrl": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/workloads/pods/pod-lifecycle/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（141ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（96ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "replicaset",
@@ -207,10 +207,32 @@
       "category": "workloads",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 71,
+      "blockCount": 80,
       "enUrl": "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/workloads/controllers/cron-jobs/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（71ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（80ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+    },
+    {
+      "id": "init-sidecar",
+      "name": "Init & Sidecar Containers",
+      "category": "workloads",
+      "hasEn": true,
+      "hasJa": true,
+      "blockCount": 36,
+      "enUrl": "https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/",
+      "jaUrl": "https://kubernetes.io/ja/docs/concepts/workloads/pods/sidecar-containers/",
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（36ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+    },
+    {
+      "id": "ephemeral-containers",
+      "name": "Ephemeral Containers",
+      "category": "workloads",
+      "hasEn": true,
+      "hasJa": true,
+      "blockCount": 19,
+      "enUrl": "https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/",
+      "jaUrl": "https://kubernetes.io/ja/docs/concepts/workloads/pods/ephemeral-containers/",
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（19ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "labels-selectors",
@@ -229,10 +251,10 @@
       "category": "scheduling",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 125,
+      "blockCount": 123,
       "enUrl": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/configuration/manage-resources-containers/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（125ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（123ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "taints-tolerations",
@@ -251,10 +273,10 @@
       "category": "scheduling",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 98,
+      "blockCount": 90,
       "enUrl": "https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/scheduling-eviction/assign-pod-node/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（98ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（90ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "hpa",
@@ -262,10 +284,10 @@
       "category": "scheduling",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 103,
+      "blockCount": 90,
       "enUrl": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（103ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（90ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "pdb",
@@ -279,15 +301,48 @@
       "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（77ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
+      "id": "resource-quota",
+      "name": "ResourceQuota & LimitRange",
+      "category": "scheduling",
+      "hasEn": true,
+      "hasJa": true,
+      "blockCount": 131,
+      "enUrl": "https://kubernetes.io/docs/concepts/policy/resource-quotas/",
+      "jaUrl": "https://kubernetes.io/ja/docs/concepts/policy/resource-quotas/",
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（131ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+    },
+    {
+      "id": "priority-preemption",
+      "name": "PriorityClass & Preemption",
+      "category": "scheduling",
+      "hasEn": true,
+      "hasJa": true,
+      "blockCount": 110,
+      "enUrl": "https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/",
+      "jaUrl": "https://kubernetes.io/ja/docs/concepts/scheduling-eviction/pod-priority-preemption/",
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（110ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+    },
+    {
+      "id": "vpa-cluster-autoscaler",
+      "name": "VPA & Cluster Autoscaler",
+      "category": "scheduling",
+      "hasEn": true,
+      "hasJa": true,
+      "blockCount": 73,
+      "enUrl": "https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/",
+      "jaUrl": "https://kubernetes.io/ja/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/",
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（73ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+    },
+    {
       "id": "service",
       "name": "Service",
       "category": "networking",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 115,
+      "blockCount": 90,
       "enUrl": "https://kubernetes.io/docs/concepts/services-networking/service/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/services-networking/service/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（115ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（90ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "endpointslice",
@@ -295,10 +350,10 @@
       "category": "networking",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 56,
+      "blockCount": 46,
       "enUrl": "https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/services-networking/endpoint-slices/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（56ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（46ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "headless-service",
@@ -306,10 +361,10 @@
       "category": "networking",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 115,
+      "blockCount": 90,
       "enUrl": "https://kubernetes.io/docs/concepts/services-networking/service/#headless-services",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/services-networking/service/#headless-services",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（115ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（90ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "ingress",
@@ -317,10 +372,10 @@
       "category": "networking",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 115,
+      "blockCount": 96,
       "enUrl": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/services-networking/ingress/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（115ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（96ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "gateway-api",
@@ -383,10 +438,10 @@
       "category": "storage-config",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 127,
+      "blockCount": 115,
       "enUrl": "https://kubernetes.io/docs/concepts/storage/volumes/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/storage/volumes/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（127ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（115ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "pvc",
@@ -394,10 +449,10 @@
       "category": "storage-config",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 115,
+      "blockCount": 104,
       "enUrl": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（115ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（104ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "pv",
@@ -405,10 +460,10 @@
       "category": "storage-config",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 115,
+      "blockCount": 104,
       "enUrl": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/storage/persistent-volumes/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（115ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（104ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "storageclass",
@@ -416,10 +471,10 @@
       "category": "storage-config",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 117,
+      "blockCount": 99,
       "enUrl": "https://kubernetes.io/docs/concepts/storage/storage-classes/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/storage/storage-classes/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（117ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（99ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "csi",
@@ -427,10 +482,10 @@
       "category": "storage-config",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 127,
+      "blockCount": 115,
       "enUrl": "https://kubernetes.io/docs/concepts/storage/volumes/#csi",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/storage/volumes/#csi",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（127ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（115ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "configmap",
@@ -449,10 +504,21 @@
       "category": "storage-config",
       "hasEn": true,
       "hasJa": true,
-      "blockCount": 114,
+      "blockCount": 95,
       "enUrl": "https://kubernetes.io/docs/concepts/configuration/secret/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/configuration/secret/",
-      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（114ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（95ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+    },
+    {
+      "id": "volume-snapshot",
+      "name": "VolumeSnapshot",
+      "category": "storage-config",
+      "hasEn": true,
+      "hasJa": true,
+      "blockCount": 59,
+      "enUrl": "https://kubernetes.io/docs/concepts/storage/volume-snapshots/",
+      "jaUrl": "https://kubernetes.io/ja/docs/concepts/storage/volume-snapshots/",
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（59ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "namespace",
@@ -529,6 +595,27 @@
       "enUrl": "https://kubernetes.io/docs/setup/best-practices/certificates/",
       "jaUrl": "https://kubernetes.io/ja/docs/setup/best-practices/certificates/",
       "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（81ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+    },
+    {
+      "id": "validating-admission-policy",
+      "name": "ValidatingAdmissionPolicy",
+      "category": "security",
+      "hasEn": true,
+      "hasJa": false,
+      "blockCount": 90,
+      "enUrl": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/",
+      "notes": "kubernetes/website 公式英語原文のみ収録（90ブロック）。日本語公式ページは未翻訳または別構成のため英語原文と独自日本語解説を表示。"
+    },
+    {
+      "id": "audit-logging",
+      "name": "Audit Logging & Encryption",
+      "category": "security",
+      "hasEn": true,
+      "hasJa": true,
+      "blockCount": 60,
+      "enUrl": "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/",
+      "jaUrl": "https://kubernetes.io/ja/docs/tasks/debug/debug-cluster/audit/",
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（60ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
     },
     {
       "id": "crd",

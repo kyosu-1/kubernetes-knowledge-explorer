@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Maximize2, Minus, Plus, Crosshair } from 'lucide-react';
 import { CATEGORIES, CATEGORY_MAP, EDGES, NODE_MAP, NODES } from '../data';
-import type { CategoryId, K8sNode } from '../types';
+import type { CategoryId, GuidedFlow, K8sNode, TroubleshootCase } from '../types';
 
 export type ViewMode = 'all' | 'category' | 'near' | 'list';
 export type EdgeMode = 'related' | 'all' | 'none';
 
 const NODE_W = 184;
 const NODE_H = 54;
-const WORLD_W = 1740;
-const WORLD_H = 1130;
 
 interface KnowledgeGraphProps {
   viewMode: ViewMode;
   edgeMode: EdgeMode;
   selectedId: string | null;
   activeCategory: CategoryId | null;
+  activeFlow: GuidedFlow | null;
+  flowStepIndex: number;
+  activeTroubleshoot: TroubleshootCase | null;
+  learnedIds: Set<string>;
   searchQuery: string;
+  fitTrigger: number;
   onSelectNode: (id: string | null) => void;
   onOpenReader: (id: string) => void;
   onClearSearch: () => void;
@@ -27,16 +30,42 @@ export function KnowledgeGraph({
   edgeMode,
   selectedId,
   activeCategory,
+  activeFlow,
+  flowStepIndex,
+  activeTroubleshoot,
+  learnedIds,
   searchQuery,
+  fitTrigger,
   onSelectNode,
   onOpenReader,
   onClearSearch,
 }: KnowledgeGraphProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const [transform, setTransform] = useState({ x: 20, y: 20, k: 0.62 });
+  const [transform, setTransform] = useState({ x: 20, y: 20, k: 0.6 });
   const [dragging, setDragging] = useState(false);
   const dragOrigin = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
-  const didMove = useRef(false);
+
+  const worldBounds = useMemo(() => {
+    const maxX = Math.max(...CATEGORIES.map((c) => c.box.x + c.box.w)) + 20;
+    const maxY = Math.max(...CATEGORIES.map((c) => c.box.y + c.box.h)) + 20;
+    return { minX: 20, minY: 20, maxX, maxY };
+  }, []);
+
+  // Flow step node index map
+  const flowStepMap = useMemo(() => {
+    const map = new Map<string, number[]>();
+    if (!activeFlow) return map;
+    activeFlow.steps.forEach((step, idx) => {
+      const list = map.get(step.nodeId) ?? [];
+      list.push(idx + 1);
+      map.set(step.nodeId, list);
+    });
+    return map;
+  }, [activeFlow]);
+
+  const troubleshootSet = useMemo(() => {
+    return new Set(activeTroubleshoot?.nodeIds ?? []);
+  }, [activeTroubleshoot]);
 
   // Connected neighbor sets for the selected node
   const { connectedNodeIds, connectedEdgeIdx } = useMemo(() => {
@@ -76,19 +105,19 @@ export function KnowledgeGraph({
     if (!el) return;
     const rect = el.getBoundingClientRect();
     if (rect.width < 10 || rect.height < 10) return;
-    const pad = 36;
-    const bw = Math.max(100, maxX - minX);
-    const bh = Math.max(100, maxY - minY);
-    const k = Math.min((rect.width - pad * 2) / bw, (rect.height - pad * 2) / bh, 1.35);
-    const clampedK = Math.max(0.28, k);
+    const pad = 34;
+    const bw = Math.max(120, maxX - minX);
+    const bh = Math.max(120, maxY - minY);
+    const k = Math.min((rect.width - pad * 2) / bw, (rect.height - pad * 2) / bh, 1.3);
+    const clampedK = Math.max(0.26, k);
     const x = (rect.width - bw * clampedK) / 2 - minX * clampedK;
     const y = (rect.height - bh * clampedK) / 2 - minY * clampedK;
     setTransform({ x, y, k: clampedK });
   }, []);
 
   const fitAll = useCallback(() => {
-    fitBounds(20, 20, WORLD_W - 20, WORLD_H - 20);
-  }, [fitBounds]);
+    fitBounds(worldBounds.minX, worldBounds.minY, worldBounds.maxX, worldBounds.maxY);
+  }, [fitBounds, worldBounds]);
 
   const focusNode = useCallback(
     (nodeId: string) => {
@@ -97,7 +126,7 @@ export function KnowledgeGraph({
       const el = stageRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const targetK = Math.max(transform.k, 0.92);
+      const targetK = Math.max(transform.k, 0.88);
       const cx = node.x + NODE_W / 2;
       const cy = node.y + NODE_H / 2;
       setTransform({
@@ -109,16 +138,42 @@ export function KnowledgeGraph({
     [transform.k]
   );
 
-  // Initial fit on mount & resize
+  // Initial fit on mount, resize, or keyboard shortcut trigger
   useEffect(() => {
     fitAll();
     const onResize = () => fitAll();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [fitAll]);
+  }, [fitAll, fitTrigger]);
 
-  // Auto-fit when switching to category or near view
+  // Fit bounds when Guided Flow or Troubleshoot mode is activated
   useEffect(() => {
+    if (activeFlow) {
+      const flowNodes = activeFlow.steps
+        .map((s) => NODE_MAP[s.nodeId])
+        .filter((n): n is K8sNode => Boolean(n));
+      if (flowNodes.length > 0) {
+        const minX = Math.min(...flowNodes.map((n) => n.x)) - 28;
+        const minY = Math.min(...flowNodes.map((n) => n.y)) - 28;
+        const maxX = Math.max(...flowNodes.map((n) => n.x + NODE_W)) + 28;
+        const maxY = Math.max(...flowNodes.map((n) => n.y + NODE_H)) + 28;
+        fitBounds(minX, minY, maxX, maxY);
+      }
+      return;
+    }
+    if (activeTroubleshoot) {
+      const tsNodes = activeTroubleshoot.nodeIds
+        .map((id) => NODE_MAP[id])
+        .filter((n): n is K8sNode => Boolean(n));
+      if (tsNodes.length > 0) {
+        const minX = Math.min(...tsNodes.map((n) => n.x)) - 28;
+        const minY = Math.min(...tsNodes.map((n) => n.y)) - 28;
+        const maxX = Math.max(...tsNodes.map((n) => n.x + NODE_W)) + 28;
+        const maxY = Math.max(...tsNodes.map((n) => n.y + NODE_H)) + 28;
+        fitBounds(minX, minY, maxX, maxY);
+      }
+      return;
+    }
     if (viewMode === 'category' && activeCategory) {
       const box = CATEGORY_MAP[activeCategory].box;
       fitBounds(box.x - 16, box.y - 16, box.x + box.w + 16, box.y + box.h + 16);
@@ -134,7 +189,16 @@ export function KnowledgeGraph({
     } else if (viewMode === 'all') {
       fitAll();
     }
-  }, [viewMode, activeCategory, selectedId, connectedNodeIds, fitBounds, fitAll]);
+  }, [
+    activeFlow,
+    activeTroubleshoot,
+    viewMode,
+    activeCategory,
+    selectedId,
+    connectedNodeIds,
+    fitBounds,
+    fitAll,
+  ]);
 
   const zoomBy = (factor: number, centerX?: number, centerY?: number) => {
     const el = stageRef.current;
@@ -143,7 +207,7 @@ export function KnowledgeGraph({
     const cx = centerX ?? rect.width / 2;
     const cy = centerY ?? rect.height / 2;
     setTransform((prev) => {
-      const nextK = Math.min(2.2, Math.max(0.28, prev.k * factor));
+      const nextK = Math.min(2.2, Math.max(0.26, prev.k * factor));
       const ratio = nextK / prev.k;
       return {
         k: nextK,
@@ -157,7 +221,6 @@ export function KnowledgeGraph({
     if ((e.target as HTMLElement).closest('.graph-node')) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);
-    didMove.current = false;
     dragOrigin.current = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y };
   };
 
@@ -165,9 +228,6 @@ export function KnowledgeGraph({
     if (!dragging || !dragOrigin.current) return;
     const dx = e.clientX - dragOrigin.current.x;
     const dy = e.clientY - dragOrigin.current.y;
-    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
-      didMove.current = true;
-    }
     setTransform((prev) => ({
       ...prev,
       x: dragOrigin.current!.tx + dx,
@@ -190,6 +250,12 @@ export function KnowledgeGraph({
   };
 
   const isNodeDimmed = (node: K8sNode): boolean => {
+    if (activeFlow) {
+      return !flowStepMap.has(node.id);
+    }
+    if (activeTroubleshoot) {
+      return !troubleshootSet.has(node.id);
+    }
     if (viewMode === 'category' && activeCategory && node.category !== activeCategory) {
       return true;
     }
@@ -203,7 +269,13 @@ export function KnowledgeGraph({
   };
 
   const visibleEdges = useMemo(() => {
+    if (activeFlow) return [];
     if (edgeMode === 'none') return [];
+    if (activeTroubleshoot) {
+      return EDGES.map((edge, idx) => ({ edge, idx })).filter(
+        ({ edge }) => troubleshootSet.has(edge.from) && troubleshootSet.has(edge.to)
+      );
+    }
     return EDGES.map((edge, idx) => ({ edge, idx })).filter(({ edge, idx }) => {
       if (edgeMode === 'related') {
         if (selectedId) return connectedEdgeIdx.has(idx);
@@ -216,9 +288,9 @@ export function KnowledgeGraph({
       }
       return true;
     });
-  }, [edgeMode, selectedId, activeCategory, connectedEdgeIdx]);
+  }, [activeFlow, activeTroubleshoot, troubleshootSet, edgeMode, selectedId, activeCategory, connectedEdgeIdx]);
 
-  const computeEdgePath = (fromNode: K8sNode, toNode: K8sNode) => {
+  const computeEdgePath = (fromNode: K8sNode, toNode: K8sNode, extraBend = 1) => {
     const x1 = fromNode.x + NODE_W / 2;
     const y1 = fromNode.y + NODE_H / 2;
     const x2 = toNode.x + NODE_W / 2;
@@ -228,27 +300,30 @@ export function KnowledgeGraph({
     const dy = y2 - y1;
     const dist = Math.hypot(dx, dy) || 1;
 
-    // Trim endpoints to sit nicely near box edges
     const sx = x1 + (dx / dist) * Math.min(NODE_W * 0.48, dist * 0.35);
     const sy = y1 + (dy / dist) * Math.min(NODE_H * 0.52, dist * 0.35);
     const ex = x2 - (dx / dist) * Math.min(NODE_W * 0.52, dist * 0.38);
     const ey = y2 - (dy / dist) * Math.min(NODE_H * 0.56, dist * 0.38);
 
-    // Subtle quadratic bend perpendicular to line
-    const bend = Math.min(34, dist * 0.08);
+    const bend = Math.min(38, dist * 0.09) * extraBend;
     const mx = (sx + ex) / 2 - (dy / dist) * bend;
     const my = (sy + ey) / 2 + (dx / dist) * bend;
 
-    // Point at t=0.5 on quadratic Bezier for label placement
     const lx = 0.25 * sx + 0.5 * mx + 0.25 * ex;
     const ly = 0.25 * sy + 0.5 * my + 0.25 * ey;
 
     return { d: `M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`, lx, ly };
   };
 
-  const hintText = selectedId
-    ? `選択中: ${NODE_MAP[selectedId]?.name}（関連 ${connectedNodeIds.size - 1} 件） · ダブルクリックで詳細リーダーを開く`
-    : 'ノードをクリックすると関連リソースと接続線が強調されます · ドラッグで移動 / ホイールで拡大縮小';
+  const currentFlowNodeId = activeFlow?.steps[flowStepIndex]?.nodeId ?? null;
+
+  const hintText = activeFlow
+    ? `経路ツアー実行中: ${activeFlow.title}（Step ${flowStepIndex + 1}/${activeFlow.steps.length}）`
+    : activeTroubleshoot
+    ? `トラブル逆引き中: ${activeTroubleshoot.symptom}（関連 ${activeTroubleshoot.nodeIds.length} ノード強調）`
+    : selectedId
+    ? `選択中: ${NODE_MAP[selectedId]?.name}（関連 ${connectedNodeIds.size - 1} 件） · ダブルクリックで詳細リーダー`
+    : 'クリックで関連リソースを強調 · ドラッグ移動 / ホイール拡縮 · [/] 検索 / [f] 全体表示';
 
   return (
     <section className="panel-card graph-stage" ref={stageRef}>
@@ -257,6 +332,7 @@ export function KnowledgeGraph({
           <div className="list-grid">
             {NODES.filter((n) => !activeCategory || n.category === activeCategory).map((n) => {
               const cat = CATEGORY_MAP[n.category];
+              const learned = learnedIds.has(n.id);
               return (
                 <button
                   key={n.id}
@@ -268,6 +344,7 @@ export function KnowledgeGraph({
                   <div className="list-item-head">
                     <span className="dot" style={{ background: cat.color }} />
                     <span>{n.name}</span>
+                    {learned && <span className="learned-pill">済</span>}
                   </div>
                   <span className="muted">{n.subtitle}</span>
                   <span className="muted" style={{ fontFamily: 'var(--mono)', fontSize: '11px' }}>
@@ -302,6 +379,26 @@ export function KnowledgeGraph({
                 <path d="M 0 0.5 L 7.5 4 L 0 7.5 Z" fill="#244a8c" />
               </marker>
               <marker
+                id="arrow-flow"
+                markerWidth="9"
+                markerHeight="9"
+                refX="7.5"
+                refY="4.5"
+                orient="auto"
+              >
+                <path d="M 0 0.5 L 8.5 4.5 L 0 8.5 Z" fill="#1b59b8" />
+              </marker>
+              <marker
+                id="arrow-warn"
+                markerWidth="8"
+                markerHeight="8"
+                refX="7"
+                refY="4"
+                orient="auto"
+              >
+                <path d="M 0 0.5 L 7.5 4 L 0 7.5 Z" fill="#b45309" />
+              </marker>
+              <marker
                 id="arrow-muted"
                 markerWidth="7"
                 markerHeight="7"
@@ -317,7 +414,11 @@ export function KnowledgeGraph({
               {/* Category Boxes */}
               {CATEGORIES.map((cat) => {
                 const dimmed =
-                  viewMode === 'category' && activeCategory && activeCategory !== cat.id;
+                  !activeFlow &&
+                  !activeTroubleshoot &&
+                  viewMode === 'category' &&
+                  activeCategory &&
+                  activeCategory !== cat.id;
                 return (
                   <g key={cat.id} opacity={dimmed ? 0.25 : 1}>
                     <rect
@@ -343,7 +444,7 @@ export function KnowledgeGraph({
                       {cat.name}
                     </text>
                     <text
-                      x={cat.box.x + 30 + cat.name.length * 8.2 + 12}
+                      x={cat.box.x + 30 + cat.name.length * 8.1 + 12}
                       y={cat.box.y + 26}
                       fontSize={11.5}
                       fill="#5d626e"
@@ -354,16 +455,54 @@ export function KnowledgeGraph({
                 );
               })}
 
-              {/* Edges */}
+              {/* Guided Flow Sequential Path Arrows */}
+              {activeFlow && (
+                <g>
+                  {activeFlow.steps.slice(0, -1).map((step, i) => {
+                    const nextStep = activeFlow.steps[i + 1];
+                    const fromNode = NODE_MAP[step.nodeId];
+                    const toNode = NODE_MAP[nextStep.nodeId];
+                    if (!fromNode || !toNode) return null;
+                    const { d } = computeEdgePath(fromNode, toNode, 1.3);
+                    const isCurrentSegment = i === flowStepIndex - 1 || i === flowStepIndex;
+                    const isPassed = i < flowStepIndex;
+                    return (
+                      <path
+                        key={`flow-seg-${i}`}
+                        d={d}
+                        fill="none"
+                        stroke={isCurrentSegment ? '#1b59b8' : isPassed ? '#3b73cc' : '#8aa8d8'}
+                        strokeWidth={isCurrentSegment ? 3.2 : 2.1}
+                        strokeOpacity={isCurrentSegment ? 0.96 : isPassed ? 0.78 : 0.45}
+                        strokeDasharray={isPassed || isCurrentSegment ? undefined : '6 4'}
+                        markerEnd="url(#arrow-flow)"
+                      />
+                    );
+                  })}
+                </g>
+              )}
+
+              {/* Standard Graph Edges */}
               <g>
                 {visibleEdges.map(({ edge, idx }) => {
                   const fromNode = NODE_MAP[edge.from];
                   const toNode = NODE_MAP[edge.to];
                   if (!fromNode || !toNode) return null;
-                  const highlighted = selectedId ? connectedEdgeIdx.has(idx) : false;
+                  const isTs = Boolean(activeTroubleshoot);
+                  const highlighted = isTs
+                    ? true
+                    : selectedId
+                    ? connectedEdgeIdx.has(idx)
+                    : false;
                   const { d, lx, ly } = computeEdgePath(fromNode, toNode);
-                  const strokeColor = highlighted ? '#244a8c' : '#8d96a8';
-                  const strokeOpacity = selectedId
+                  const strokeColor = isTs
+                    ? '#b45309'
+                    : highlighted
+                    ? '#244a8c'
+                    : '#8d96a8';
+                  const strokeOpacity = isTs
+                    ? 0.72
+                    : selectedId
                     ? highlighted
                       ? 0.92
                       : 0.12
@@ -378,9 +517,15 @@ export function KnowledgeGraph({
                         strokeWidth={highlighted ? 2.1 : 1.25}
                         strokeOpacity={strokeOpacity}
                         strokeDasharray={edge.kind === 'related' ? '5 4' : undefined}
-                        markerEnd={highlighted ? 'url(#arrow-accent)' : 'url(#arrow-muted)'}
+                        markerEnd={
+                          isTs
+                            ? 'url(#arrow-warn)'
+                            : highlighted
+                            ? 'url(#arrow-accent)'
+                            : 'url(#arrow-muted)'
+                        }
                       />
-                      {highlighted && (
+                      {highlighted && !isTs && (
                         <g transform={`translate(${lx}, ${ly})`}>
                           <rect
                             x={-edge.label.length * 5.2 - 8}
@@ -415,6 +560,32 @@ export function KnowledgeGraph({
                   const cat = CATEGORY_MAP[node.category];
                   const selected = selectedId === node.id;
                   const dimmed = isNodeDimmed(node);
+                  const stepNums = flowStepMap.get(node.id);
+                  const isCurrentFlowStep = currentFlowNodeId === node.id;
+                  const isTsMatch = Boolean(activeTroubleshoot && troubleshootSet.has(node.id));
+                  const isLearned = learnedIds.has(node.id);
+
+                  const fill = isCurrentFlowStep
+                    ? '#dbeafe'
+                    : isTsMatch
+                    ? '#fef3c7'
+                    : selected
+                    ? '#e5edf9'
+                    : '#fffdf8';
+
+                  const stroke = isCurrentFlowStep
+                    ? '#1b59b8'
+                    : isTsMatch
+                    ? '#b45309'
+                    : selected
+                    ? '#244a8c'
+                    : cat.color;
+
+                  const strokeWidth = isCurrentFlowStep
+                    ? 3
+                    : isTsMatch || selected
+                    ? 2.4
+                    : 1.25;
 
                   return (
                     <g
@@ -426,7 +597,7 @@ export function KnowledgeGraph({
                       aria-label={`${node.name} — ${node.subtitle}`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectNode(selected ? null : node.id);
+                        onSelectNode(selected && !activeFlow && !activeTroubleshoot ? null : node.id);
                       }}
                       onDoubleClick={(e) => {
                         e.stopPropagation();
@@ -443,10 +614,10 @@ export function KnowledgeGraph({
                         width={NODE_W}
                         height={NODE_H}
                         rx={9}
-                        fill={selected ? '#e5edf9' : '#fffdf8'}
-                        stroke={selected ? '#244a8c' : cat.color}
-                        strokeOpacity={selected ? 1 : 0.65}
-                        strokeWidth={selected ? 2.4 : 1.25}
+                        fill={fill}
+                        stroke={stroke}
+                        strokeOpacity={selected || isCurrentFlowStep || isTsMatch ? 1 : 0.65}
+                        strokeWidth={strokeWidth}
                       />
                       <rect
                         x={0}
@@ -454,12 +625,12 @@ export function KnowledgeGraph({
                         width={6}
                         height={NODE_H}
                         rx={3}
-                        fill={cat.color}
+                        fill={isTsMatch ? '#b45309' : cat.color}
                       />
                       <text
                         x={15}
                         y={22}
-                        fontSize={12.8}
+                        fontSize={12.6}
                         fontWeight={700}
                         fill="#1e2430"
                       >
@@ -468,13 +639,50 @@ export function KnowledgeGraph({
                       <text
                         x={15}
                         y={39}
-                        fontSize={10.3}
+                        fontSize={10.2}
                         fill="#5d626e"
                       >
                         {node.subtitle.length > 16
                           ? `${node.subtitle.slice(0, 15)}…`
                           : node.subtitle}
                       </text>
+
+                      {/* Flow Step Number Badge */}
+                      {stepNums && (
+                        <g transform={`translate(-7, -7)`}>
+                          <circle
+                            r={11}
+                            fill={isCurrentFlowStep ? '#1b59b8' : '#3b73cc'}
+                            stroke="#fffdf8"
+                            strokeWidth={2}
+                          />
+                          <text
+                            textAnchor="middle"
+                            y={3.8}
+                            fontSize={10.5}
+                            fontWeight={700}
+                            fill="#ffffff"
+                          >
+                            {stepNums.join(',')}
+                          </text>
+                        </g>
+                      )}
+
+                      {/* Learned Check Badge */}
+                      {isLearned && (
+                        <g transform={`translate(${NODE_W - 7}, 7)`}>
+                          <circle r={8} fill="#2d6a4f" stroke="#fffdf8" strokeWidth={1.6} />
+                          <text
+                            textAnchor="middle"
+                            y={3.3}
+                            fontSize={9.5}
+                            fontWeight={700}
+                            fill="#ffffff"
+                          >
+                            ✓
+                          </text>
+                        </g>
+                      )}
                     </g>
                   );
                 })}
@@ -514,7 +722,11 @@ export function KnowledgeGraph({
             <span className="muted">
               「{searchQuery}」の検索結果: <strong>{searchHits.length}</strong> 件
             </span>
-            <button type="button" style={{ fontSize: '11.5px', padding: '4px 8px' }} onClick={onClearSearch}>
+            <button
+              type="button"
+              style={{ fontSize: '11.5px', padding: '4px 8px' }}
+              onClick={onClearSearch}
+            >
               検索をクリア
             </button>
           </div>

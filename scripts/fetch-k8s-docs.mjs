@@ -198,9 +198,11 @@ function parseMarkdownToBlocks(rawBody) {
       flushPara();
       flushList();
       const level = headingMatch[1].length;
+      const anchorMatch = headingMatch[2].match(/\{#([^}]+)\}/);
+      const anchor = anchorMatch ? anchorMatch[1].trim().toLowerCase() : undefined;
       const text = headingMatch[2].replace(/\s*\{#[^}]+\}\s*$/, '').trim();
       if (text) {
-        blocks.push({ type: 'heading', level, text });
+        blocks.push({ type: 'heading', level, text, anchor });
       }
       continue;
     }
@@ -263,10 +265,47 @@ function alignBilingualBlocks(enBlocks, jaBlocks) {
   const aligned = [];
   let counter = 1;
 
-  const maxSec = Math.max(enSections.length, jaSections.length);
-  for (let s = 0; s < maxSec; s++) {
+  // Map JA sections by explicit heading anchor when present
+  const usedJa = new Set();
+  const jaByAnchor = new Map();
+  jaSections.forEach((sec, idx) => {
+    const anchor = sec.heading?.anchor;
+    if (anchor && !jaByAnchor.has(anchor)) {
+      jaByAnchor.set(anchor, idx);
+    }
+  });
+
+  let jaCursor = 0;
+
+  for (let s = 0; s < enSections.length; s++) {
     const es = enSections[s];
-    const js = jaSections[s];
+    let js = undefined;
+
+    const anchor = es.heading?.anchor;
+    if (anchor && jaByAnchor.has(anchor)) {
+      const idx = jaByAnchor.get(anchor);
+      if (!usedJa.has(idx)) {
+        js = jaSections[idx];
+        usedJa.add(idx);
+        jaCursor = Math.max(jaCursor, idx + 1);
+      }
+    } else {
+      while (jaCursor < jaSections.length && usedJa.has(jaCursor)) {
+        jaCursor++;
+      }
+      if (jaCursor < jaSections.length) {
+        // Avoid consuming a JA section that explicitly belongs to a later EN anchor
+        const nextJaAnchor = jaSections[jaCursor].heading?.anchor;
+        const claimedLater =
+          nextJaAnchor &&
+          enSections.slice(s + 1).some((later) => later.heading?.anchor === nextJaAnchor);
+        if (!claimedLater) {
+          js = jaSections[jaCursor];
+          usedJa.add(jaCursor);
+          jaCursor++;
+        }
+      }
+    }
 
     if (es?.heading || js?.heading) {
       aligned.push({

@@ -54,7 +54,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/services-networking/service/',
     },
     x: 564,
-    y: 452,
+    y: 496,
   },
   {
     id: 'endpointslice',
@@ -79,7 +79,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/services-networking/endpoint-slices/',
     },
     x: 774,
-    y: 452,
+    y: 496,
   },
   {
     id: 'headless-service',
@@ -114,7 +114,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/services-networking/service/#headless-services',
     },
     x: 984,
-    y: 452,
+    y: 496,
   },
   {
     id: 'ingress',
@@ -159,7 +159,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/services-networking/ingress/',
     },
     x: 564,
-    y: 542,
+    y: 582,
   },
   {
     id: 'gateway-api',
@@ -194,13 +194,22 @@ spec:
           port: 80
           weight: 10`,
     },
+    diagram: {
+      title: 'Gateway API の 3 層ロール分離モデル',
+      mermaid: `flowchart TD
+  GC["GatewayClass<br/>(基盤提供者: Envoy / Cilium / GKE)"] --> GW["Gateway<br/>(クラスタ運用者: TLS・Listener・IP)"]
+  GW --> R1["HTTPRoute (Team A)<br/>/orders → order-svc"]
+  GW --> R2["HTTPRoute (Team B)<br/>/users → user-svc (90/10 Canary)"]
+  R1 --> S1["Service: order-svc"]
+  R2 --> S2["Service: user-svc v1/v2"]`,
+    },
     docs: {
       docSlug: 'concepts/services-networking/gateway',
       enUrl: 'https://kubernetes.io/docs/concepts/services-networking/gateway/',
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/services-networking/gateway/',
     },
     x: 774,
-    y: 542,
+    y: 582,
   },
   {
     id: 'dns-service',
@@ -228,7 +237,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/services-networking/dns-pod-service/',
     },
     x: 984,
-    y: 542,
+    y: 582,
   },
   {
     id: 'network-policy',
@@ -267,13 +276,21 @@ spec:
         - protocol: TCP
           port: 8080`,
     },
+    diagram: {
+      title: 'NetworkPolicy による Default Deny とホワイトリスト許可',
+      mermaid: `flowchart LR
+  FE["Pod: frontend"] -->|"TCP 8080 許可"| API["Pod: api-server<br/>(NetworkPolicy適用)"]
+  OTHER["その他すべてのPod"] -.->|"Default Deny (遮断)"| API
+  API -->|"TCP 5432 許可"| DB["Pod: postgres"]
+  API -->|"UDP/TCP 53 許可"| DNS["CoreDNS"]`,
+    },
     docs: {
       docSlug: 'concepts/services-networking/network-policies',
       enUrl: 'https://kubernetes.io/docs/concepts/services-networking/network-policies/',
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/services-networking/network-policies/',
     },
     x: 564,
-    y: 632,
+    y: 668,
   },
   {
     id: 'cni',
@@ -295,7 +312,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/',
     },
     x: 774,
-    y: 632,
+    y: 668,
   },
   {
     id: 'service-topology',
@@ -317,7 +334,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/cluster-administration/networking/',
     },
     x: 984,
-    y: 632,
+    y: 668,
   },
 
   // ===================== Storage & Config (7) =====================
@@ -341,7 +358,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/storage/volumes/',
     },
     x: 1268,
-    y: 452,
+    y: 496,
   },
   {
     id: 'pvc',
@@ -389,7 +406,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims',
     },
     x: 1480,
-    y: 452,
+    y: 496,
   },
   {
     id: 'pv',
@@ -411,7 +428,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/storage/persistent-volumes/',
     },
     x: 1268,
-    y: 536,
+    y: 578,
   },
   {
     id: 'storageclass',
@@ -449,7 +466,7 @@ reclaimPolicy: Retain`,
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/storage/storage-classes/',
     },
     x: 1480,
-    y: 536,
+    y: 578,
   },
   {
     id: 'csi',
@@ -471,7 +488,7 @@ reclaimPolicy: Retain`,
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/storage/volumes/#csi',
     },
     x: 1268,
-    y: 620,
+    y: 660,
   },
   {
     id: 'configmap',
@@ -511,7 +528,7 @@ data:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/configuration/configmap/',
     },
     x: 1480,
-    y: 620,
+    y: 660,
   },
   {
     id: 'secret',
@@ -550,7 +567,40 @@ stringData:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/configuration/secret/',
     },
     x: 1268,
-    y: 704,
+    y: 742,
+  },
+  {
+    id: 'volume-snapshot',
+    name: 'VolumeSnapshot',
+    subtitle: 'PVC永続ディスクの標準スナップショット＆リストア',
+    category: 'storage-config',
+    apiGroup: 'snapshot.storage.k8s.io/v1',
+    kindTag: 'API Object (CRD)',
+    summary: [
+      '稼働中ボリュームの特定時点のスナップショットを Kubernetes API で宣言的に取得・管理する仕組み。',
+      'PVC / PV / StorageClass の対と同じく、`VolumeSnapshot` / `VolumeSnapshotContent` / `VolumeSnapshotClass` の3層構造を持つ。',
+      'リストア時は新しい PVC の `spec.dataSource` に VolumeSnapshot を指定するだけで復元ディスクを作成できる。',
+    ],
+    explanation:
+      'CSI ドライバのスナップショット機能（AWS EBS Snapshot, GCE Snapshot 等）を Kubernetes ネイティブな API で抽象化します。データベースの定期バックアップや、本番データの検証環境クローン作成を宣言的に自動化できます。',
+    yaml: {
+      title: 'VolumeSnapshot 取得マニフェスト例',
+      code: `apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: db-snap-20261213
+spec:
+  volumeSnapshotClassName: csi-snapclass
+  source:
+    persistentVolumeClaimName: data-db-0`,
+    },
+    docs: {
+      docSlug: 'concepts/storage/volume-snapshots',
+      enUrl: 'https://kubernetes.io/docs/concepts/storage/volume-snapshots/',
+      jaUrl: 'https://kubernetes.io/ja/docs/concepts/storage/volume-snapshots/',
+    },
+    x: 1480,
+    y: 742,
   },
 
   // ===================== Security & Access (7) =====================
@@ -578,7 +628,7 @@ stringData:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/overview/working-with-objects/namespaces/',
     },
     x: 64,
-    y: 822,
+    y: 832,
   },
   {
     id: 'serviceaccount',
@@ -608,7 +658,7 @@ automountServiceAccountToken: false`,
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/security/service-accounts/',
     },
     x: 274,
-    y: 822,
+    y: 832,
   },
   {
     id: 'rbac',
@@ -663,7 +713,7 @@ roleRef:
       jaUrl: 'https://kubernetes.io/ja/docs/reference/access-authn-authz/rbac/',
     },
     x: 484,
-    y: 822,
+    y: 832,
   },
   {
     id: 'admission-control',
@@ -679,13 +729,22 @@ roleRef:
     ],
     explanation:
       'RBAC は「Pod を作ってよいか」しか判断できませんが、Admission Control は「root 実行の Pod は拒否する」「社内レジストリ以外のイメージは拒否する」といった中身（Spec）に基づくガバナンスを強制できます。',
+    diagram: {
+      title: 'Admission Control 2段階処理パイプライン',
+      mermaid: `flowchart LR
+  REQ["API Request (AuthN/RBAC通過)"] --> MUT["1. Mutating Admission<br/>デフォルト補完・サイドカー注入"]
+  MUT --> SCH["2. Object Schema Validation"]
+  SCH --> VAL["3. Validating Admission<br/>PSS / ValidatingAdmissionPolicy / Webhook"]
+  VAL -->|"許可"| ETCD[("etcd 永続化")]
+  VAL -->|"拒否"| REJ["403 / 422 拒否レスポンス"]`,
+    },
     docs: {
       docSlug: 'reference/access-authn-authz/admission-controllers',
       enUrl: 'https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/',
       jaUrl: 'https://kubernetes.io/ja/docs/reference/access-authn-authz/admission-controllers/',
     },
     x: 64,
-    y: 912,
+    y: 918,
   },
   {
     id: 'pod-security',
@@ -717,7 +776,7 @@ metadata:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/security/pod-security-standards/',
     },
     x: 274,
-    y: 912,
+    y: 918,
   },
   {
     id: 'security-context',
@@ -751,7 +810,7 @@ metadata:
       jaUrl: 'https://kubernetes.io/ja/docs/tasks/configure-pod-container/security-context/',
     },
     x: 484,
-    y: 912,
+    y: 918,
   },
   {
     id: 'certificates',
@@ -776,7 +835,68 @@ metadata:
       jaUrl: 'https://kubernetes.io/ja/docs/setup/best-practices/certificates/',
     },
     x: 64,
-    y: 1002,
+    y: 1004,
+  },
+  {
+    id: 'validating-admission-policy',
+    name: 'ValidatingAdmissionPolicy',
+    subtitle: 'Webhook不要・CEL式で書く標準ポリシー検証',
+    category: 'security',
+    apiGroup: 'admissionregistration.k8s.io/v1',
+    kindTag: 'API Object',
+    summary: [
+      '外部 Webhook サーバーを運用せずに、kube-apiserver 内部の CEL（Common Expression Language）で検証ルールを実行できる標準API。',
+      '`ValidatingAdmissionPolicy`（ルール定義）と `ValidatingAdmissionPolicyBinding`（対象Namespace・Deny/Warn設定）のペアで使う。',
+      'ネットワークホップや証明書管理が不要なため、低レイテンシかつ高可用なガバナンス基盤として急速に普及している。',
+    ],
+    explanation:
+      '従来は「特定レジストリのイメージのみ許可」「replicas 上限」といった独自ガードレールを作るために OPA Gatekeeper や Kyverno の Webhook 運用が必要でしたが、単純〜中規模の検証ルールは Kubernetes ネイティブの CEL ポリシーだけで完結できるようになりました。',
+    yaml: {
+      title: 'ValidatingAdmissionPolicy 例（latestタグ禁止）',
+      code: `apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: disallow-latest-tag
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: "object.spec.containers.all(c, !c.image.endsWith(':latest'))"
+      message: "イメージタグに :latest は使用できません"`,
+    },
+    docs: {
+      docSlug: 'reference/access-authn-authz/validating-admission-policy',
+      enUrl: 'https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/',
+      jaUrl: 'https://kubernetes.io/ja/docs/reference/access-authn-authz/validating-admission-policy/',
+    },
+    x: 274,
+    y: 1004,
+  },
+  {
+    id: 'audit-logging',
+    name: 'Audit Logging & Encryption',
+    subtitle: 'API操作の監査証跡とetcd保存時暗号化',
+    category: 'security',
+    apiGroup: 'audit.k8s.io/v1',
+    kindTag: 'Security',
+    summary: [
+      'kube-apiserver への全リクエスト（誰が・いつ・どのリソースに・何をしたか）を Audit Policy に従い構造化ログとして記録する。',
+      '記録レベルは None / Metadata / Request / RequestResponse の4段階で、Secret 本文がログへ漏れないよう Secret は Metadata に絞るのが鉄則。',
+      '併せて KMS v2 プロバイダで etcd 内の Secret 保存時暗号化（Encryption at Rest）を行うのが本番セキュリティ基準。',
+    ],
+    explanation:
+      'インシデント発生時のフォレンジック調査・コンプライアンス対応の要です。マネージド Kubernetes（EKS / GKE / AKS）ではクラウドの監査ログ基盤（CloudTrail / Cloud Audit Logs）と連携して異常な `exec` や Secret 取得をアラート検知する構成が一般的です。',
+    docs: {
+      docSlug: 'tasks/debug/debug-cluster/audit',
+      enUrl: 'https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/',
+      jaUrl: 'https://kubernetes.io/ja/docs/tasks/debug/debug-cluster/audit/',
+    },
+    x: 484,
+    y: 1004,
   },
 
   // ===================== Extensibility & Ops (4) =====================
@@ -824,7 +944,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/extend-kubernetes/api-extension/custom-resources/',
     },
     x: 768,
-    y: 846,
+    y: 852,
   },
   {
     id: 'operator',
@@ -854,7 +974,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/extend-kubernetes/operator/',
     },
     x: 980,
-    y: 846,
+    y: 852,
   },
   {
     id: 'garbage-collection',
@@ -873,13 +993,21 @@ spec:
     pitfalls: [
       'Terminating で固まったリソースの Finalizer を無理やり手動削除すると、クラウド側に孤立したロードバランサやディスクが残る（課金リーク）。',
     ],
+    diagram: {
+      title: 'ownerReferences による連鎖削除と Finalizer 保護',
+      mermaid: `flowchart TD
+  DEP["Deployment 削除要求"] -->|"ownerRef 連鎖"| RS["ReplicaSet 削除"]
+  RS -->|"ownerRef 連鎖"| POD["Pod 削除"]
+  PVC["PVC 削除要求"] -->|"Finalizer残存 (pvc-protection)"| WAIT["Terminating 待機<br/>(マウント中Pod終了まで保護)"]
+  WAIT -->|"全Pod終了後にFinalizer解除"| DEL["etcd から完全削除"]`,
+    },
     docs: {
       docSlug: 'concepts/architecture/garbage-collection',
       enUrl: 'https://kubernetes.io/docs/concepts/architecture/garbage-collection/',
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/architecture/garbage-collection/',
     },
     x: 768,
-    y: 956,
+    y: 962,
   },
   {
     id: 'kubectl',
@@ -906,6 +1034,6 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/overview/working-with-objects/object-management/',
     },
     x: 980,
-    y: 956,
+    y: 962,
   },
 ];

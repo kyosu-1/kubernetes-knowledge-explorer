@@ -4,40 +4,38 @@ import {
   ArrowLeft,
   BookOpen,
   Check,
+  CheckCircle2,
+  Circle,
   Copy,
   ExternalLink,
   Languages,
   MessageSquarePlus,
+  Scale,
   Search,
   Terminal,
 } from 'lucide-react';
-import { CATEGORY_MAP, EDGES, NODE_MAP } from '../data';
+import { CATEGORY_MAP, COMPARISONS, EDGES, NODE_MAP } from '../data';
 import type { BundledDocData, K8sNode } from '../types';
 import { MermaidDiagram } from './MermaidDiagram';
+import { InlineMarkdown } from './InlineMarkdown';
 
 type ReaderTab = 'guide' | 'bilingual';
 type LangMode = 'both' | 'ja' | 'en';
 
 interface ReaderPageProps {
   node: K8sNode;
+  isLearned: boolean;
+  onToggleLearned: (id: string) => void;
   onBackToOverview: () => void;
   onNavigateNode: (id: string) => void;
 }
 
 const MEMO_STORAGE_PREFIX = 'k8s-ke-memos:v1:';
 
-function highlightText(text: string, query: string) {
-  const q = query.trim();
-  if (!q) return text;
-  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
-  return parts.map((part, i) =>
-    part.toLowerCase() === q.toLowerCase() ? <mark key={i}>{part}</mark> : part
-  );
-}
-
 export function ReaderPage({
   node,
+  isLearned,
+  onToggleLearned,
   onBackToOverview,
   onNavigateNode,
 }: ReaderPageProps) {
@@ -131,6 +129,10 @@ export function ReaderPage({
     return [...out, ...inc];
   }, [node.id]);
 
+  const matchingComparisons = useMemo(() => {
+    return COMPARISONS.filter((cmp) => cmp.nodeIds.includes(node.id));
+  }, [node.id]);
+
   const filteredBlocks = useMemo(() => {
     if (!docData) return [];
     const q = docSearch.trim().toLowerCase();
@@ -163,7 +165,15 @@ export function ReaderPage({
           <h1>{node.name}</h1>
           <div className="muted">{node.subtitle}</div>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button
+            type="button"
+            className={`learned-toggle ${isLearned ? 'is-learned' : ''}`}
+            onClick={() => onToggleLearned(node.id)}
+          >
+            {isLearned ? <CheckCircle2 size={14} /> : <Circle size={14} />}
+            {isLearned ? '学習済' : '未学習'}
+          </button>
           <a
             href={node.docs.enUrl}
             target="_blank"
@@ -250,10 +260,14 @@ export function ReaderPage({
                   <h2>要点と役割</h2>
                   <ul className="spec-summary" style={{ marginTop: 6 }}>
                     {node.summary.map((s, i) => (
-                      <li key={i}>{s}</li>
+                      <li key={i}>
+                        <InlineMarkdown text={s} />
+                      </li>
                     ))}
                   </ul>
-                  <p>{node.explanation}</p>
+                  <p>
+                    <InlineMarkdown text={node.explanation} />
+                  </p>
                 </section>
 
                 {node.pitfalls && node.pitfalls.length > 0 && (
@@ -264,7 +278,9 @@ export function ReaderPage({
                     </h3>
                     <ul>
                       {node.pitfalls.map((p, i) => (
-                        <li key={i}>{p}</li>
+                        <li key={i}>
+                          <InlineMarkdown text={p} />
+                        </li>
                       ))}
                     </ul>
                   </section>
@@ -273,6 +289,37 @@ export function ReaderPage({
                 {node.diagram && (
                   <MermaidDiagram title={node.diagram.title} code={node.diagram.mermaid} />
                 )}
+
+                {matchingComparisons.map((cmp) => (
+                  <section key={cmp.id} className="guide-card comparison-card">
+                    <h2 style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                      <Scale size={17} />
+                      {cmp.title}
+                    </h2>
+                    <div className="table-scroll">
+                      <table className="comparison-table">
+                        <thead>
+                          <tr>
+                            {cmp.headers.map((h, i) => (
+                              <th key={i}>{h}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {cmp.rows.map((row, rIdx) => (
+                            <tr key={rIdx}>
+                              {row.map((cell, cIdx) => (
+                                <td key={cIdx}>
+                                  {cIdx === 0 ? <strong>{cell}</strong> : <InlineMarkdown text={cell} />}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                ))}
 
                 {node.yaml && (
                   <section className="code-card">
@@ -465,12 +512,14 @@ export function ReaderPage({
                                   )}
                                   {block.type === 'heading' ? (
                                     <h3 className="bi-heading-text">
-                                      {highlightText(block.en, docSearch)}
+                                      <InlineMarkdown text={block.en} highlight={docSearch} />
                                     </h3>
                                   ) : block.type === 'code' ? (
                                     <pre className="bi-code">{block.en}</pre>
                                   ) : (
-                                    <p className="bi-text">{highlightText(block.en, docSearch)}</p>
+                                    <p className="bi-text">
+                                      <InlineMarkdown text={block.en} highlight={docSearch} />
+                                    </p>
                                   )}
                                 </div>
                               )}
@@ -483,13 +532,13 @@ export function ReaderPage({
                                   {block.ja ? (
                                     block.type === 'heading' ? (
                                       <h3 className="bi-heading-text">
-                                        {highlightText(block.ja, docSearch)}
+                                        <InlineMarkdown text={block.ja} highlight={docSearch} />
                                       </h3>
                                     ) : block.type === 'code' ? (
                                       <pre className="bi-code">{block.ja}</pre>
                                     ) : (
                                       <p className="bi-text">
-                                        {highlightText(block.ja, docSearch)}
+                                        <InlineMarkdown text={block.ja} highlight={docSearch} />
                                       </p>
                                     )
                                   ) : (

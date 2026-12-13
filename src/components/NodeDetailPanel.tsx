@@ -1,15 +1,19 @@
-import { BookOpen, ExternalLink, ArrowRight, ArrowLeft } from 'lucide-react';
+import { BookOpen, ExternalLink, ArrowRight, ArrowLeft, CheckCircle2, Circle } from 'lucide-react';
 import { CATEGORY_MAP, EDGES, NODE_MAP } from '../data';
 import type { K8sNode } from '../types';
 
 interface NodeDetailPanelProps {
   node: K8sNode;
+  isLearned: boolean;
+  onToggleLearned: (id: string) => void;
   onSelectNode: (id: string) => void;
   onOpenReader: (id: string) => void;
 }
 
 export function NodeDetailPanel({
   node,
+  isLearned,
+  onToggleLearned,
   onSelectNode,
   onOpenReader,
 }: NodeDetailPanelProps) {
@@ -34,7 +38,18 @@ export function NodeDetailPanel({
         <span className="tag">{node.kindTag}</span>
       </div>
 
-      <h2>{node.name}</h2>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+        <h2>{node.name}</h2>
+        <button
+          type="button"
+          className={`learned-toggle ${isLearned ? 'is-learned' : ''}`}
+          title="学習済みとしてマーク（ブラウザ保存）"
+          onClick={() => onToggleLearned(node.id)}
+        >
+          {isLearned ? <CheckCircle2 size={14} /> : <Circle size={14} />}
+          {isLearned ? '学習済' : '未学習'}
+        </button>
+      </div>
       <p className="detail-subtitle">{node.subtitle}</p>
 
       <ul className="spec-summary">

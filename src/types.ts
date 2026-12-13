@@ -25,6 +25,36 @@ export interface KubectlExample {
   desc: string;
 }
 
+export interface ComparisonTable {
+  id: string;
+  title: string;
+  nodeIds: string[];
+  headers: string[];
+  rows: string[][];
+}
+
+export interface FlowStep {
+  nodeId: string;
+  title: string;
+  note: string;
+}
+
+export interface GuidedFlow {
+  id: string;
+  title: string;
+  subtitle: string;
+  steps: FlowStep[];
+}
+
+export interface TroubleshootCase {
+  id: string;
+  symptom: string;
+  summary: string;
+  nodeIds: string[];
+  checklist: string[];
+  commands: KubectlExample[];
+}
+
 export interface K8sNode {
   id: string;
   name: string;

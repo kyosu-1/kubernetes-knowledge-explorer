@@ -247,7 +247,7 @@ export const CORE_NODES: K8sNode[] = [
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/architecture/nodes/',
     },
     x: 68,
-    y: 452,
+    y: 480,
   },
   {
     id: 'kubelet',
@@ -288,7 +288,7 @@ export const CORE_NODES: K8sNode[] = [
       jaUrl: 'https://kubernetes.io/ja/docs/reference/command-line-tools-reference/kubelet/',
     },
     x: 280,
-    y: 452,
+    y: 480,
   },
   {
     id: 'kube-proxy',
@@ -313,7 +313,7 @@ export const CORE_NODES: K8sNode[] = [
       jaUrl: 'https://kubernetes.io/ja/docs/reference/command-line-tools-reference/kube-proxy/',
     },
     x: 68,
-    y: 542,
+    y: 566,
   },
   {
     id: 'cri',
@@ -338,7 +338,7 @@ export const CORE_NODES: K8sNode[] = [
       jaUrl: 'https://kubernetes.io/ja/docs/setup/production-environment/container-runtimes/',
     },
     x: 280,
-    y: 542,
+    y: 566,
   },
   {
     id: 'cgroups-namespaces',
@@ -360,7 +360,7 @@ export const CORE_NODES: K8sNode[] = [
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/architecture/cgroups/',
     },
     x: 68,
-    y: 632,
+    y: 652,
   },
 
   // ===================== Workloads (8) =====================
@@ -451,6 +451,17 @@ livenessProbe:
     path: /healthz
     port: 8080
   periodSeconds: 10`,
+    },
+    diagram: {
+      title: 'Pod の起動・ヘルスチェック・安全終了ライフサイクル',
+      mermaid: `flowchart LR
+  INIT["Init Containers<br/>(順次完了)"] --> SIDE["Native Sidecar<br/>(Startup通過)"]
+  SIDE --> MAIN["App Container 起動"]
+  MAIN --> SP["Startup Probe"]
+  SP -->|"成功"| RP["Readiness / Liveness Probe"]
+  RP -->|"Ready"| EPS["EndpointSlice 登録"]
+  EPS -->|"終了要求"| TERM["Endpoint除外 + preStop → SIGTERM"]
+  TERM -->|"GracePeriod超過"| KILL["SIGKILL"]`,
     },
     docs: {
       docSlug: 'concepts/workloads/pods/pod-lifecycle',
@@ -550,7 +561,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/workloads/controllers/deployment/',
     },
     x: 564,
-    y: 182,
+    y: 174,
   },
   {
     id: 'statefulset',
@@ -604,13 +615,21 @@ spec:
     kubectl: [
       { cmd: 'kubectl get sts,pvc', desc: 'StatefulSetと連番PVCの紐づきを確認' },
     ],
+    diagram: {
+      title: 'StatefulSet の固定ID・Headless DNS・専用PVC構成',
+      mermaid: `flowchart TD
+  HL["Headless Service (db-headless)"] --> P0["db-0<br/>db-0.db-headless.default.svc"]
+  HL --> P1["db-1<br/>db-1.db-headless.default.svc"]
+  P0 --> PVC0[("PVC: data-db-0")]
+  P1 --> PVC1[("PVC: data-db-1")]`,
+    },
     docs: {
       docSlug: 'concepts/workloads/controllers/statefulset',
       enUrl: 'https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/',
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/workloads/controllers/statefulset/',
     },
     x: 774,
-    y: 182,
+    y: 174,
   },
   {
     id: 'daemonset',
@@ -654,7 +673,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/workloads/controllers/daemonset/',
     },
     x: 984,
-    y: 182,
+    y: 174,
   },
   {
     id: 'job',
@@ -697,7 +716,7 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/workloads/controllers/job/',
     },
     x: 564,
-    y: 272,
+    y: 256,
   },
   {
     id: 'cronjob',
@@ -741,7 +760,70 @@ spec:
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/workloads/controllers/cron-jobs/',
     },
     x: 774,
-    y: 272,
+    y: 256,
+  },
+  {
+    id: 'init-sidecar',
+    name: 'Init & Sidecar Containers',
+    subtitle: '起動前処理とネイティブSidecar管理',
+    category: 'workloads',
+    apiGroup: 'v1 (PodSpec)',
+    kindTag: 'Concept',
+    summary: [
+      'Init Containers はメインコンテナ起動前に順番に1つずつ実行され、すべて正常終了して初めてアプリが起動する。',
+      'Kubernetes 1.29+ で標準化された Native Sidecar は `initContainers` に `restartPolicy: Always` を指定して定義する。',
+      'Native Sidecar はアプリより先に起動し、終了時はアプリ終了後に自動停止するため、Job 内のプロキシ残存問題を根本解決した。',
+    ],
+    explanation:
+      '従来はメインコンテナと同じ `containers` 配列にログ転送や Envoy プロキシを並べていたため、「起動順序が保証されない」「Job が終わってもサイドカーが終了せず Pod が Completed にならない」という悩みがありました。Native Sidecar により起動順・終了順が Pod ライフサイクルにネイティブ統合されました。',
+    yaml: {
+      title: 'Native Sidecar (restartPolicy: Always) 設定例',
+      code: `spec:
+  initContainers:
+    - name: log-sidecar
+      image: fluent/fluent-bit:3.1
+      restartPolicy: Always
+      startupProbe:
+        httpGet:
+          path: /api/v1/health
+          port: 2020
+  containers:
+    - name: app
+      image: ghcr.io/example/api:v1.2.0`,
+    },
+    docs: {
+      docSlug: 'concepts/workloads/pods/sidecar-containers',
+      enUrl: 'https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/',
+      jaUrl: 'https://kubernetes.io/ja/docs/concepts/workloads/pods/sidecar-containers/',
+    },
+    x: 984,
+    y: 256,
+  },
+  {
+    id: 'ephemeral-containers',
+    name: 'Ephemeral Containers',
+    subtitle: '稼働中Podへ一時注入するデバッグコンテナ',
+    category: 'workloads',
+    apiGroup: 'v1 (Pod subresource)',
+    kindTag: 'Mechanism',
+    summary: [
+      'シェルや curl が入っていない distroless / scratch コンテナを調査するため、稼働中の Pod へ一時コンテナを動的に追加できる。',
+      '`kubectl debug` コマンドから利用し、対象コンテナのプロセス空間（`--target`）やネットワーク空間を共有して診断できる。',
+      '本番イメージを肥大化・脆弱化させずに障害調査力を維持できるセキュリティベストプラクティス。',
+    ],
+    explanation:
+      '通常 Pod の `containers` は起動後に追加・削除できませんが、`ephemeralcontainers` サブリソース経由なら一時診断用コンテナ（例: `nicolaka/netshoot` や `busybox`）を後から差し込めます。対象Podを再起動せずにパケットキャプチャやプロセス調査を行えるのが強力な点です。',
+    kubectl: [
+      { cmd: 'kubectl debug -it <pod> --image=busybox:1.36 --target=<container>', desc: '対象コンテナのPID空間を共有してデバッグ接続' },
+      { cmd: 'kubectl debug node/<node-name> -it --image=ubuntu', desc: 'ノードのホストFSにアクセスするデバッグPod起動' },
+    ],
+    docs: {
+      docSlug: 'concepts/workloads/pods/ephemeral-containers',
+      enUrl: 'https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/',
+      jaUrl: 'https://kubernetes.io/ja/docs/concepts/workloads/pods/ephemeral-containers/',
+    },
+    x: 564,
+    y: 338,
   },
 
   // ===================== Scheduling & Scaling (6) =====================
@@ -767,7 +849,7 @@ spec:
       enUrl: 'https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/',
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/overview/working-with-objects/labels/',
     },
-    x: 1268,
+    x: 1264,
     y: 92,
   },
   {
@@ -805,7 +887,7 @@ spec:
       enUrl: 'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/',
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/configuration/manage-resources-containers/',
     },
-    x: 1480,
+    x: 1474,
     y: 92,
   },
   {
@@ -837,7 +919,7 @@ spec:
       enUrl: 'https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/',
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/scheduling-eviction/taint-and-toleration/',
     },
-    x: 1268,
+    x: 1264,
     y: 182,
   },
   {
@@ -869,7 +951,7 @@ spec:
       enUrl: 'https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/',
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/scheduling-eviction/assign-pod-node/',
     },
-    x: 1480,
+    x: 1474,
     y: 182,
   },
   {
@@ -926,7 +1008,7 @@ spec:
       enUrl: 'https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/',
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/',
     },
-    x: 1268,
+    x: 1264,
     y: 272,
   },
   {
@@ -966,7 +1048,101 @@ spec:
       enUrl: 'https://kubernetes.io/docs/concepts/workloads/pods/disruptions/',
       jaUrl: 'https://kubernetes.io/ja/docs/concepts/workloads/pods/disruptions/',
     },
-    x: 1480,
+    x: 1474,
+    y: 272,
+  },
+  {
+    id: 'resource-quota',
+    name: 'ResourceQuota & LimitRange',
+    subtitle: 'Namespace単位の総量上限とデフォルト枠注入',
+    category: 'scheduling',
+    apiGroup: 'v1',
+    kindTag: 'API Object',
+    summary: [
+      'ResourceQuota は Namespace 全体で消費できる CPU・メモリ総量や Pod / PVC / LoadBalancer の上限数を強制する。',
+      'LimitRange はコンテナ単体の最小・最大サイズや、未指定時のデフォルト Requests / Limits を Admission 時に自動補完する。',
+      'マルチテナントクラスタで1つのチームがクラスタ資源を食い尽くす（Noisy Neighbor）のを防ぐ基本ガバナンス。',
+    ],
+    explanation:
+      'ResourceQuota を設定した Namespace では、Requests/Limits が未設定の Pod は作成拒否されます。そのため実務では必ず LimitRange とセットで導入し、開発者が書き忘れても安全なデフォルト値が自動注入されるように設計します。',
+    yaml: {
+      title: 'ResourceQuota マニフェスト例',
+      code: `apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: team-a-quota
+  namespace: team-a
+spec:
+  hard:
+    requests.cpu: "8"
+    requests.memory: 16Gi
+    limits.cpu: "16"
+    limits.memory: 32Gi
+    pods: "40"`,
+    },
+    kubectl: [
+      { cmd: 'kubectl describe resourcequota -n <ns>', desc: 'Namespace の Quota 使用量と上限を確認' },
+    ],
+    docs: {
+      docSlug: 'concepts/policy/resource-quotas',
+      enUrl: 'https://kubernetes.io/docs/concepts/policy/resource-quotas/',
+      jaUrl: 'https://kubernetes.io/ja/docs/concepts/policy/resource-quotas/',
+    },
+    x: 1684,
+    y: 92,
+  },
+  {
+    id: 'priority-preemption',
+    name: 'PriorityClass & Preemption',
+    subtitle: '重要Podの優先配置と低優先Podの追い出し',
+    category: 'scheduling',
+    apiGroup: 'scheduling.k8s.io/v1',
+    kindTag: 'API Object',
+    summary: [
+      'Pod に優先度（数値が大きいほど高優先）を与え、キュー待ち時のスケジューリング順と逼迫時の追い出し順を決める。',
+      '空きノードがない場合、kube-scheduler は高優先 Pod のために低優先 Pod を退去（Preemption）させて枠を空けられる。',
+      'CoreDNS や CNI 等の基盤 Pod は `system-cluster-critical` / `system-node-critical` で最優先保護されている。',
+    ],
+    explanation:
+      '本番トラフィックを捌く API と、多少遅れてもよいバッチ処理を同居させるクラスタで威力を発揮します。バッチ側を低優先・`preemptionPolicy: Never` にしておけば、スパイク時にバッチが本番 API を追い出す事故を防げます。',
+    yaml: {
+      title: 'PriorityClass 定義例',
+      code: `apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority-api
+value: 100000
+globalDefault: false
+description: "本番ユーザー向けAPIの優先配置用"`,
+    },
+    docs: {
+      docSlug: 'concepts/scheduling-eviction/pod-priority-preemption',
+      enUrl: 'https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/',
+      jaUrl: 'https://kubernetes.io/ja/docs/concepts/scheduling-eviction/pod-priority-preemption/',
+    },
+    x: 1684,
+    y: 182,
+  },
+  {
+    id: 'vpa-cluster-autoscaler',
+    name: 'VPA & Cluster Autoscaler',
+    subtitle: 'Podの縦スケールとWorker Node自動増減',
+    category: 'scheduling',
+    apiGroup: 'Autoscaling',
+    kindTag: 'Ecosystem / API',
+    summary: [
+      'VPA（VerticalPodAutoscaler）は実使用量に基づきコンテナの CPU / Memory Requests・Limits を自動適正化する（縦スケール）。',
+      'Cluster Autoscaler や Karpenter は、リソース不足で Pending になった Pod を検知してクラウド上の Worker Node を自動追加する。',
+      '実務の王道は「HPA（Pod横スケール）＋ Cluster Autoscaler / Karpenter（Node自動増減）」の2層連携。',
+    ],
+    explanation:
+      'HPA が Pod を増やしても Node の空き容量が尽きれば Pending になります。その Pending をトリガに Node を増やすのが Cluster Autoscaler / Karpenter です。また VPA は `UpdateMode: "Off"`（レコメンドのみ）で動かして適切な Requests を見積もる用途でも非常によく使われます。',
+    docs: {
+      docSlug: 'concepts/workloads/autoscaling/vertical-pod-autoscale',
+      enUrl: 'https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/',
+      jaUrl: 'https://kubernetes.io/ja/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/',
+    },
+    x: 1684,
     y: 272,
   },
 ];

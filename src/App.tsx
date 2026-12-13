@@ -1,14 +1,31 @@
-import { useEffect, useMemo, useState } from 'react';
-import { FileCheck2, Info, Maximize, Minimize, Search } from 'lucide-react';
-import { CATEGORIES, EDGES, NODE_MAP, NODES } from './data';
-import type { CategoryId, CoverageSummary } from './types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FileCheck2,
+  Info,
+  Maximize,
+  Minimize,
+  Route,
+  Search,
+  Stethoscope,
+} from 'lucide-react';
+import {
+  CATEGORIES,
+  EDGES,
+  GUIDED_FLOWS,
+  NODE_MAP,
+  NODES,
+  TROUBLESHOOT_CASES,
+} from './data';
+import type { CategoryId, CoverageSummary, GuidedFlow, TroubleshootCase } from './types';
 import { KnowledgeGraph, type EdgeMode, type ViewMode } from './components/KnowledgeGraph';
 import { NodeDetailPanel } from './components/NodeDetailPanel';
 import { ReaderPage } from './components/ReaderPage';
 import { CoverageDialog } from './components/CoverageDialog';
 import { NoticesDialog } from './components/NoticesDialog';
+import { GuidedFlowBar, TroubleshootBar } from './components/FlowAndTroubleshootBar';
 
 type PageMode = 'overview' | 'reader';
+const LEARNED_STORAGE_KEY = 'k8s-ke-learned:v1';
 
 function parseHash(): { page: PageMode; nodeId: string | null } {
   const hash = window.location.hash.replace(/^#/, '');
@@ -19,6 +36,17 @@ function parseHash(): { page: PageMode; nodeId: string | null } {
     }
   }
   return { page: 'overview', nodeId: null };
+}
+
+function loadLearnedIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(LEARNED_STORAGE_KEY);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? new Set(arr.filter((x) => typeof x === 'string')) : new Set();
+  } catch {
+    return new Set();
+  }
 }
 
 export function App() {
@@ -33,6 +61,16 @@ export function App() {
   const [noticesOpen, setNoticesOpen] = useState(false);
   const [coverage, setCoverage] = useState<CoverageSummary | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Guided Flows & Troubleshooting Finder
+  const [activeFlow, setActiveFlow] = useState<GuidedFlow | null>(null);
+  const [flowStepIndex, setFlowStepIndex] = useState(0);
+  const [activeTroubleshoot, setActiveTroubleshoot] = useState<TroubleshootCase | null>(null);
+
+  // Learning progress
+  const [learnedIds, setLearnedIds] = useState<Set<string>>(() => loadLearnedIds());
+  const [fitTrigger, setFitTrigger] = useState(0);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   // Sync with browser hash navigation
   useEffect(() => {
@@ -54,9 +92,7 @@ export function App() {
       .then((data: CoverageSummary | null) => {
         if (data) setCoverage(data);
       })
-      .catch(() => {
-        // ignore if unavailable
-      });
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -64,6 +100,84 @@ export function App() {
     document.addEventListener('fullscreenchange', onFs);
     return () => document.removeEventListener('fullscreenchange', onFs);
   }, []);
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inInput =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT';
+
+      if (e.key === 'Escape') {
+        if (coverageOpen) {
+          setCoverageOpen(false);
+          return;
+        }
+        if (noticesOpen) {
+          setNoticesOpen(false);
+          return;
+        }
+        if (searchQuery) {
+          setSearchQuery('');
+          return;
+        }
+        if (activeFlow) {
+          setActiveFlow(null);
+          return;
+        }
+        if (activeTroubleshoot) {
+          setActiveTroubleshoot(null);
+          return;
+        }
+        if (page === 'overview') {
+          setSelectedId(null);
+        }
+        return;
+      }
+
+      if (inInput) return;
+
+      if (e.key === '/' && page === 'overview') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (e.key === 'f' && page === 'overview') {
+        setFitTrigger((n) => n + 1);
+      } else if (activeFlow && page === 'overview') {
+        if (e.key === 'ArrowRight' && flowStepIndex < activeFlow.steps.length - 1) {
+          e.preventDefault();
+          const nextIdx = flowStepIndex + 1;
+          setFlowStepIndex(nextIdx);
+          setSelectedId(activeFlow.steps[nextIdx].nodeId);
+        } else if (e.key === 'ArrowLeft' && flowStepIndex > 0) {
+          e.preventDefault();
+          const prevIdx = flowStepIndex - 1;
+          setFlowStepIndex(prevIdx);
+          setSelectedId(activeFlow.steps[prevIdx].nodeId);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [coverageOpen, noticesOpen, searchQuery, activeFlow, flowStepIndex, activeTroubleshoot, page]);
+
+  const toggleLearned = (id: string) => {
+    setLearnedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      try {
+        localStorage.setItem(LEARNED_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // ignore quota errors
+      }
+      return next;
+    });
+  };
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -92,9 +206,39 @@ export function App() {
     }
   };
 
+  const startFlow = (flow: GuidedFlow) => {
+    setActiveTroubleshoot(null);
+    setViewMode('all');
+    setActiveCategory(null);
+    setActiveFlow(flow);
+    setFlowStepIndex(0);
+    if (flow.steps[0]) {
+      setSelectedId(flow.steps[0].nodeId);
+    }
+  };
+
+  const changeFlowStep = (idx: number) => {
+    if (!activeFlow) return;
+    const clamped = Math.max(0, Math.min(activeFlow.steps.length - 1, idx));
+    setFlowStepIndex(clamped);
+    setSelectedId(activeFlow.steps[clamped].nodeId);
+  };
+
+  const startTroubleshoot = (tc: TroubleshootCase) => {
+    setActiveFlow(null);
+    setViewMode('all');
+    setActiveCategory(null);
+    setActiveTroubleshoot(tc);
+    if (tc.nodeIds[0]) {
+      setSelectedId(tc.nodeIds[0]);
+    }
+  };
+
   const activeNode = (selectedId && NODE_MAP[selectedId]) || NODE_MAP['deployment'] || NODES[0];
 
   const handleSelectCategory = (catId: CategoryId | null) => {
+    setActiveFlow(null);
+    setActiveTroubleshoot(null);
     setActiveCategory(catId);
     if (catId) {
       setViewMode('category');
@@ -116,6 +260,7 @@ export function App() {
           <div className="muted app-stats">
             {NODES.length} ノード · {EDGES.length} 関係 · {CATEGORIES.length} カテゴリ
             {coverage ? ` · 公式日英対訳 ${coverage.jaCount}/${coverage.totalNodes}` : ''}
+            {learnedIds.size > 0 ? ` · 学習済 ${learnedIds.size}/${NODES.length}` : ''}
           </div>
         </div>
 
@@ -154,97 +299,159 @@ export function App() {
 
       {page === 'overview' ? (
         <main className="overview-page" aria-label="全体像">
-          <div className="toolbar">
-            <div className="toolbar-group" role="group" aria-label="表示モード">
-              <button
-                type="button"
-                className={viewMode === 'all' ? 'active' : ''}
-                onClick={() => {
-                  setViewMode('all');
-                  setActiveCategory(null);
-                }}
-              >
-                全体
-              </button>
-              <button
-                type="button"
-                className={viewMode === 'category' ? 'active' : ''}
-                onClick={() => {
-                  setViewMode('category');
-                  if (!activeCategory) {
-                    setActiveCategory(activeNode.category);
+          <div>
+            <div className="toolbar">
+              <div className="toolbar-group" role="group" aria-label="表示モード">
+                <button
+                  type="button"
+                  className={viewMode === 'all' && !activeFlow && !activeTroubleshoot ? 'active' : ''}
+                  onClick={() => {
+                    setActiveFlow(null);
+                    setActiveTroubleshoot(null);
+                    setViewMode('all');
+                    setActiveCategory(null);
+                  }}
+                >
+                  全体
+                </button>
+                <button
+                  type="button"
+                  className={viewMode === 'category' && !activeFlow && !activeTroubleshoot ? 'active' : ''}
+                  onClick={() => {
+                    setActiveFlow(null);
+                    setActiveTroubleshoot(null);
+                    setViewMode('category');
+                    if (!activeCategory) {
+                      setActiveCategory(activeNode.category);
+                    }
+                  }}
+                >
+                  カテゴリ別
+                </button>
+                <button
+                  type="button"
+                  className={viewMode === 'near' && !activeFlow && !activeTroubleshoot ? 'active' : ''}
+                  onClick={() => {
+                    setActiveFlow(null);
+                    setActiveTroubleshoot(null);
+                    if (!selectedId) setSelectedId(activeNode.id);
+                    setViewMode('near');
+                  }}
+                >
+                  関連仕様
+                </button>
+                <button
+                  type="button"
+                  className={viewMode === 'list' ? 'active' : ''}
+                  onClick={() => {
+                    setActiveFlow(null);
+                    setActiveTroubleshoot(null);
+                    setViewMode('list');
+                  }}
+                >
+                  一覧
+                </button>
+              </div>
+
+              <div className="toolbar-group" role="group" aria-label="学習・診断モード">
+                <button
+                  type="button"
+                  className={`special-mode-btn ${activeFlow ? 'active' : ''}`}
+                  onClick={() =>
+                    activeFlow ? setActiveFlow(null) : startFlow(GUIDED_FLOWS[0])
                   }
-                }}
-              >
-                カテゴリ別
-              </button>
-              <button
-                type="button"
-                className={viewMode === 'near' ? 'active' : ''}
-                onClick={() => {
-                  if (!selectedId) setSelectedId(activeNode.id);
-                  setViewMode('near');
-                }}
-              >
-                関連仕様
-              </button>
-              <button
-                type="button"
-                className={viewMode === 'list' ? 'active' : ''}
-                onClick={() => setViewMode('list')}
-              >
-                一覧
-              </button>
-            </div>
+                >
+                  <Route size={14} />
+                  経路ツアー
+                </button>
+                <button
+                  type="button"
+                  className={`special-mode-btn ts-mode-btn ${activeTroubleshoot ? 'active' : ''}`}
+                  onClick={() =>
+                    activeTroubleshoot
+                      ? setActiveTroubleshoot(null)
+                      : startTroubleshoot(TROUBLESHOOT_CASES[0])
+                  }
+                >
+                  <Stethoscope size={14} />
+                  トラブル逆引き
+                </button>
+              </div>
 
-            <div className="toolbar-group">
-              <label className="muted" htmlFor="edge-mode-select">
-                接続線
-              </label>
+              <div className="toolbar-group">
+                <label className="muted" htmlFor="edge-mode-select">
+                  接続線
+                </label>
+                <select
+                  id="edge-mode-select"
+                  value={edgeMode}
+                  onChange={(e) => setEdgeMode(e.target.value as EdgeMode)}
+                >
+                  <option value="related">選択した仕様のみ</option>
+                  <option value="all">すべて表示</option>
+                  <option value="none">非表示</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={!selectedId && !activeFlow && !activeTroubleshoot}
+                  onClick={() => {
+                    setSelectedId(null);
+                    setActiveFlow(null);
+                    setActiveTroubleshoot(null);
+                  }}
+                >
+                  強調解除
+                </button>
+              </div>
+
               <select
-                id="edge-mode-select"
-                value={edgeMode}
-                onChange={(e) => setEdgeMode(e.target.value as EdgeMode)}
+                className="category-mobile"
+                aria-label="カテゴリ絞り込み"
+                value={activeCategory ?? ''}
+                onChange={(e) =>
+                  handleSelectCategory((e.target.value || null) as CategoryId | null)
+                }
               >
-                <option value="related">選択した仕様のみ</option>
-                <option value="all">すべて表示</option>
-                <option value="none">非表示</option>
+                <option value="">すべてのカテゴリ ({NODES.length})</option>
+                {CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({categoryCounts[c.id] ?? 0})
+                  </option>
+                ))}
               </select>
-              <button
-                type="button"
-                disabled={!selectedId}
-                onClick={() => setSelectedId(null)}
-              >
-                強調解除
-              </button>
+
+              <div className="search-wrap">
+                <Search size={15} className="search-icon" />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="検索 (/)：Deployment、Gateway API、RBAC、PVC…"
+                  aria-label="リソース検索"
+                />
+              </div>
             </div>
 
-            <select
-              className="category-mobile"
-              aria-label="カテゴリ絞り込み"
-              value={activeCategory ?? ''}
-              onChange={(e) =>
-                handleSelectCategory((e.target.value || null) as CategoryId | null)
-              }
-            >
-              <option value="">すべてのカテゴリ ({NODES.length})</option>
-              {CATEGORIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({categoryCounts[c.id] ?? 0})
-                </option>
-              ))}
-            </select>
-
-            <div className="search-wrap">
-              <Search size={15} className="search-icon" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="検索：Deployment、Gateway API、RBAC、PVC、etcd…"
-                aria-label="リソース検索"
+            {activeFlow && (
+              <GuidedFlowBar
+                flow={activeFlow}
+                stepIndex={flowStepIndex}
+                onSelectFlow={startFlow}
+                onChangeStep={changeFlowStep}
+                onOpenReader={openReader}
+                onClose={() => setActiveFlow(null)}
               />
-            </div>
+            )}
+
+            {activeTroubleshoot && (
+              <TroubleshootBar
+                activeCase={activeTroubleshoot}
+                onSelectCase={startTroubleshoot}
+                onFocusNode={(id) => setSelectedId(id)}
+                onClose={() => setActiveTroubleshoot(null)}
+              />
+            )}
           </div>
 
           <div className="overview-main">
@@ -252,7 +459,7 @@ export function App() {
               <h3>カテゴリ</h3>
               <button
                 type="button"
-                className={`cat-btn ${activeCategory === null ? 'active' : ''}`}
+                className={`cat-btn ${activeCategory === null && !activeFlow && !activeTroubleshoot ? 'active' : ''}`}
                 onClick={() => handleSelectCategory(null)}
               >
                 <span className="dot" style={{ background: '#244a8c' }} />
@@ -284,7 +491,12 @@ export function App() {
               edgeMode={edgeMode}
               selectedId={selectedId}
               activeCategory={activeCategory}
+              activeFlow={activeFlow}
+              flowStepIndex={flowStepIndex}
+              activeTroubleshoot={activeTroubleshoot}
+              learnedIds={learnedIds}
               searchQuery={searchQuery}
+              fitTrigger={fitTrigger}
               onSelectNode={(id) => setSelectedId(id)}
               onOpenReader={openReader}
               onClearSearch={() => setSearchQuery('')}
@@ -292,22 +504,26 @@ export function App() {
 
             <NodeDetailPanel
               node={activeNode}
+              isLearned={learnedIds.has(activeNode.id)}
+              onToggleLearned={toggleLearned}
               onSelectNode={(id) => setSelectedId(id)}
               onOpenReader={openReader}
             />
           </div>
 
           <footer className="overview-footer">
-            <span>クリック：関連仕様を強調 ／ 再クリック：解除 ／ ダブルクリック：詳細リーダー</span>
+            <span>クリック：関連強調 ／ ダブルクリック：詳細リーダー ／ [/] 検索 ／ [Esc] 解除</span>
             <span>━━ 所有・基盤・制御・必須依存</span>
             <span>┅┅ 参照・関連・拡張・選択肢</span>
             <span>→ 制御元・前提から対象・派生へ</span>
-            <span>公式ドキュメント出典: kubernetes/website (CC BY 4.0)</span>
+            <span>出典: kubernetes/website (CC BY 4.0)</span>
           </footer>
         </main>
       ) : (
         <ReaderPage
           node={activeNode}
+          isLearned={learnedIds.has(activeNode.id)}
+          onToggleLearned={toggleLearned}
           onBackToOverview={openOverview}
           onNavigateNode={(id) => openReader(id)}
         />

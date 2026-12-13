@@ -16,8 +16,8 @@ export const CATEGORIES: CategoryMeta[] = [
     jaName: 'ワークロード',
     color: '#2d6a4f',
     tint: '#e4f2eb',
-    description: 'Podの実行単位と、レプリカ維持・ローリング更新・ステートフル実行・バッチ処理を担う上位API',
-    box: { x: 540, y: 40, w: 660, h: 320 },
+    description: 'Podの実行単位と、レプリカ維持・ローリング更新・ステートフル実行・バッチ・Sidecar/Debug',
+    box: { x: 540, y: 40, w: 660, h: 380 },
   },
   {
     id: 'scheduling',
@@ -25,8 +25,8 @@ export const CATEGORIES: CategoryMeta[] = [
     jaName: '配置・スケーリング',
     color: '#9c4a1a',
     tint: '#faece3',
-    description: 'ラベル選択、ノード配置制約、リソース枠、自動スケーリングと可用性保護',
-    box: { x: 1240, y: 40, w: 460, h: 320 },
+    description: 'ラベル選択、ノード配置制約、Quota・優先度、水平/垂直・ノード自動スケーリングと可用性保護',
+    box: { x: 1240, y: 40, w: 660, h: 380 },
   },
   {
     id: 'node-runtime',
@@ -35,7 +35,7 @@ export const CATEGORIES: CategoryMeta[] = [
     color: '#4c4f69',
     tint: '#ececf2',
     description: 'コンテナを実際に動かすワーカーノードとエージェント・ランタイム・Linux基盤',
-    box: { x: 40, y: 400, w: 460, h: 330 },
+    box: { x: 40, y: 430, w: 460, h: 310 },
   },
   {
     id: 'networking',
@@ -44,7 +44,7 @@ export const CATEGORIES: CategoryMeta[] = [
     color: '#1b6b7a',
     tint: '#e2f2f5',
     description: 'Pod間通信・Serviceディスカバリ・L7ルーティング（Ingress / Gateway API）・名前解決・通信制御',
-    box: { x: 540, y: 400, w: 660, h: 330 },
+    box: { x: 540, y: 450, w: 660, h: 300 },
   },
   {
     id: 'storage-config',
@@ -52,8 +52,8 @@ export const CATEGORIES: CategoryMeta[] = [
     jaName: 'ストレージ・設定',
     color: '#7c5815',
     tint: '#f7f0df',
-    description: '永続ボリュームの抽象化（PV/PVC/CSI）と、設定値・機密情報のコンテナ注入',
-    box: { x: 1240, y: 400, w: 460, h: 390 },
+    description: '永続ボリュームの抽象化（PV/PVC/CSI/Snapshot）と、設定値・機密情報のコンテナ注入',
+    box: { x: 1240, y: 450, w: 460, h: 376 },
   },
   {
     id: 'security',
@@ -61,8 +61,8 @@ export const CATEGORIES: CategoryMeta[] = [
     jaName: 'セキュリティ・認可',
     color: '#8c2f39',
     tint: '#f8e6e8',
-    description: '名前空間分離、認証・RBAC認可、Admission制御、Podセキュリティ境界とPKI',
-    box: { x: 40, y: 770, w: 660, h: 320 },
+    description: '名前空間分離、認証・RBAC認可、Admission/CELポリシー、Podセキュリティ、監査ログとPKI',
+    box: { x: 40, y: 780, w: 660, h: 310 },
   },
   {
     id: 'extensibility',
@@ -71,7 +71,7 @@ export const CATEGORIES: CategoryMeta[] = [
     color: '#5c3c8a',
     tint: '#efe9f8',
     description: 'CRDとOperatorによるAPI拡張、所有者参照のGC、宣言的運用ワークフロー',
-    box: { x: 740, y: 770, w: 460, h: 320 },
+    box: { x: 740, y: 780, w: 460, h: 310 },
   },
 ];
 
