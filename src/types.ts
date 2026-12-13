@@ -6,7 +6,8 @@ export type CategoryId =
   | 'storage-config'
   | 'security'
   | 'scheduling'
-  | 'extensibility';
+  | 'extensibility'
+  | 'ecosystem';
 
 export type EdgeKind = 'foundation' | 'related';
 

@@ -206,6 +206,90 @@ export const GUIDED_FLOWS: GuidedFlow[] = [
       },
     ],
   },
+  {
+    id: 'gitops-secrets-tls',
+    title: 'GitOps・Secret同期・TLS自動化（エコシステム連携）',
+    subtitle: 'Gitコミットから機密情報同期・HTTPS証明書自動発行までを宣言的に完結',
+    steps: [
+      {
+        nodeId: 'kustomize',
+        title: '環境差分マニフェストを合成',
+        note: 'Git 上の `base` + `overlays/prod` でイメージタグやレプリカ設定を宣言管理する。',
+      },
+      {
+        nodeId: 'argocd',
+        title: 'Argo CD が差分検知・自動同期',
+        note: 'クラスタ内の Argo CD が Git の変更を Pull して kube-apiserver へ安全に適用する。',
+      },
+      {
+        nodeId: 'external-secrets',
+        title: '外部金庫から機密値を安全同期',
+        note: 'Git には ExternalSecret CR だけを置き、AWS/GCP Secret Manager から実値を取得する。',
+      },
+      {
+        nodeId: 'secret',
+        title: 'Kubernetes Secret を自動生成',
+        note: '生成された Secret は Pod から環境変数や tmpfs ボリュームとして参照される。',
+      },
+      {
+        nodeId: 'deployment',
+        title: '新バージョン Pod をローリング展開',
+        note: 'Deployment が最新イメージと設定で無停止ロールアウトを実行する。',
+      },
+      {
+        nodeId: 'cert-manager',
+        title: 'TLS 証明書を自動発行・自動更新',
+        note: 'cert-manager が Let\'s Encrypt / CA から証明書を取得し TLS Secret を維持する。',
+      },
+      {
+        nodeId: 'gateway-api',
+        title: 'HTTPS 終端して安全に外部公開',
+        note: 'Gateway が自動更新された TLS Secret を参照し、HTTPRoute でアプリへ転送する。',
+      },
+    ],
+  },
+  {
+    id: 'autoscale-e2e',
+    title: 'メトリクス駆動 2層オートスケール（HPA × Karpenter）',
+    subtitle: '負荷急増時に Pod 増加から Worker Node 自動追加まで連動する仕組み',
+    steps: [
+      {
+        nodeId: 'pod',
+        title: 'トラフィック増加で CPU/メモリ消費上昇',
+        note: 'アプリ Pod のコンテナ負荷が上昇し、kubelet (cAdvisor) が使用量を計測する。',
+      },
+      {
+        nodeId: 'metrics-server',
+        title: 'クラスタ内の現在使用率を集約',
+        note: 'Metrics Server が各 Node の kubelet から直近の CPU/メモリ消費を `metrics.k8s.io` へ公開する。',
+      },
+      {
+        nodeId: 'hpa',
+        title: 'HPA が目標レプリカ数を算出',
+        note: 'Requests に対する現在使用率と目標値から必要な replicas を計算して Deployment を更新する。',
+      },
+      {
+        nodeId: 'deployment',
+        title: '不足分の新規 Pod を作成',
+        note: 'Deployment → ReplicaSet 経由で追加 Pod が作成される。',
+      },
+      {
+        nodeId: 'scheduler',
+        title: '既存 Node に空きがなく Pending に',
+        note: 'kube-scheduler がどの既存 Node にも Requests が収まらないと判断し Pending 状態になる。',
+      },
+      {
+        nodeId: 'karpenter',
+        title: 'Pending 要件に最適な VM を秒速起動',
+        note: 'Karpenter が Pending Pod の CPU/メモリ/AZ/Arch 要件から最適なインスタンス型を直接起動する。',
+      },
+      {
+        nodeId: 'node',
+        title: '新 Node がクラスタ参加・Pod 起動完了',
+        note: '追加された Node に Pending Pod が即座にスケジュールされ、負荷が平準化される。',
+      },
+    ],
+  },
 ];
 
 export const TROUBLESHOOT_CASES: TroubleshootCase[] = [
@@ -381,6 +465,28 @@ export const COMPARISONS: ComparisonTable[] = [
       ['HPA', 'Deployment / StatefulSet の replicas', 'Pod 数を水平増減', 'ステートレス Web API の基本。Requests 設定が必須'],
       ['VPA', 'Pod の CPU / Memory Requests・Limits', '1 Pod あたりの縦サイズ', '同一メトリクス（CPU等）で HPA と同時運用は競合に注意'],
       ['Cluster Autoscaler / Karpenter', 'Worker Node の台数・インスタンス型', 'ノード層を水平増減', 'Pending Pod を検知してノード追加。HPA と組み合わせるのが王道'],
+    ],
+  },
+  {
+    id: 'packaging-gitops-cmp',
+    title: '迷いやすい比較：Helm vs Kustomize vs Argo CD',
+    nodeIds: ['helm', 'kustomize', 'argocd', 'kubectl'],
+    headers: ['ツール', '主な役割', '強み', 'よくある併用パターン'],
+    rows: [
+      ['Helm', 'パッケージ化・テンプレート展開', 'サードパーティ基盤ツール（Prometheus等）の導入・配布に最強', 'Argo CD から Helm Chart を指定してデプロイ'],
+      ['Kustomize', 'パッチによる環境差分合成', '素の YAML のまま読める。自社アプリの dev/stg/prod 管理に最適', 'Base + Overlays を Git 管理し Argo CD で自動同期'],
+      ['Argo CD', 'Git → クラスタの継続的同期（CD）', 'Pull 型 GitOps・Drift 自動修復・UI による状態可視化', 'Helm と Kustomize の両方を描画エンジンとして統合運用'],
+    ],
+  },
+  {
+    id: 'policy-cmp',
+    title: '迷いやすい比較：ValidatingAdmissionPolicy (CEL) vs Kyverno vs OPA Gatekeeper',
+    nodeIds: ['validating-admission-policy', 'policy-engines', 'admission-control', 'pod-security'],
+    headers: ['方式', '記述言語', '実行場所', '向いている用途'],
+    rows: [
+      ['ValidatingAdmissionPolicy', 'CEL（式言語）', 'kube-apiserver 内蔵（Webhook不要）', 'タグ制限・必須ラベル等の軽量で高可用な検証ルール'],
+      ['Kyverno', 'YAML ネイティブ', '外部 Admission Webhook', 'イメージ署名検証、自動書き換え（Mutate）、リソース自動生成（Generate）'],
+      ['OPA Gatekeeper', 'Rego', '外部 Admission Webhook', '複雑な条件ロジックや Terraform/API 等と共通の OPA ポリシー資産活用'],
     ],
   },
 ];

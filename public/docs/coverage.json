@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-13T07:12:41.836Z",
+  "generatedAt": "2026-12-13T07:20:11.864Z",
   "sourceCommit": "6bb39a91f6ba9287f752d4b8e71edf7ea553d748",
-  "totalNodes": 60,
-  "enCount": 60,
-  "jaCount": 56,
+  "totalNodes": 72,
+  "enCount": 62,
+  "jaCount": 58,
   "entries": [
     {
       "id": "cluster-architecture",
@@ -660,6 +660,128 @@
       "enUrl": "https://kubernetes.io/docs/concepts/overview/working-with-objects/object-management/",
       "jaUrl": "https://kubernetes.io/ja/docs/concepts/overview/working-with-objects/object-management/",
       "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（52ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+    },
+    {
+      "id": "helm",
+      "name": "Helm",
+      "category": "ecosystem",
+      "hasEn": false,
+      "hasJa": false,
+      "blockCount": 0,
+      "enUrl": "https://helm.sh/docs/",
+      "notes": "外部公式ドキュメント（Helm Official Documentation (CNCF)）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。"
+    },
+    {
+      "id": "kustomize",
+      "name": "Kustomize",
+      "category": "ecosystem",
+      "hasEn": true,
+      "hasJa": true,
+      "blockCount": 90,
+      "enUrl": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/",
+      "jaUrl": "https://kubernetes.io/ja/docs/tasks/manage-kubernetes-objects/kustomization/",
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（90ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+    },
+    {
+      "id": "argocd",
+      "name": "Argo CD (GitOps)",
+      "category": "ecosystem",
+      "hasEn": false,
+      "hasJa": false,
+      "blockCount": 0,
+      "enUrl": "https://argo-cd.readthedocs.io/en/stable/",
+      "notes": "外部公式ドキュメント（Argo CD Official Documentation (CNCF)）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。"
+    },
+    {
+      "id": "metrics-server",
+      "name": "Metrics Server",
+      "category": "ecosystem",
+      "hasEn": true,
+      "hasJa": true,
+      "blockCount": 49,
+      "enUrl": "https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/",
+      "jaUrl": "https://kubernetes.io/ja/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/",
+      "notes": "kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（49ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。"
+    },
+    {
+      "id": "prometheus",
+      "name": "Prometheus",
+      "category": "ecosystem",
+      "hasEn": false,
+      "hasJa": false,
+      "blockCount": 0,
+      "enUrl": "https://prometheus.io/docs/introduction/overview/",
+      "notes": "外部公式ドキュメント（Prometheus Official Documentation (CNCF)）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。"
+    },
+    {
+      "id": "opentelemetry",
+      "name": "OpenTelemetry",
+      "category": "ecosystem",
+      "hasEn": false,
+      "hasJa": false,
+      "blockCount": 0,
+      "enUrl": "https://opentelemetry.io/docs/platforms/kubernetes/",
+      "notes": "外部公式ドキュメント（OpenTelemetry Kubernetes Documentation (CNCF)）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。"
+    },
+    {
+      "id": "cert-manager",
+      "name": "cert-manager",
+      "category": "ecosystem",
+      "hasEn": false,
+      "hasJa": false,
+      "blockCount": 0,
+      "enUrl": "https://cert-manager.io/docs/",
+      "notes": "外部公式ドキュメント（cert-manager Official Documentation (CNCF)）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。"
+    },
+    {
+      "id": "external-secrets",
+      "name": "External Secrets Operator",
+      "category": "ecosystem",
+      "hasEn": false,
+      "hasJa": false,
+      "blockCount": 0,
+      "enUrl": "https://external-secrets.io/latest/",
+      "notes": "外部公式ドキュメント（External Secrets Operator Official Documentation (CNCF)）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。"
+    },
+    {
+      "id": "policy-engines",
+      "name": "Kyverno / OPA Gatekeeper",
+      "category": "ecosystem",
+      "hasEn": false,
+      "hasJa": false,
+      "blockCount": 0,
+      "enUrl": "https://kyverno.io/docs/",
+      "notes": "外部公式ドキュメント（Kyverno & OPA Gatekeeper Official Docs (CNCF)）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。"
+    },
+    {
+      "id": "cilium",
+      "name": "Cilium (eBPF)",
+      "category": "ecosystem",
+      "hasEn": false,
+      "hasJa": false,
+      "blockCount": 0,
+      "enUrl": "https://docs.cilium.io/en/stable/",
+      "notes": "外部公式ドキュメント（Cilium Official Documentation (CNCF)）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。"
+    },
+    {
+      "id": "service-mesh",
+      "name": "Service Mesh (Istio / Envoy)",
+      "category": "ecosystem",
+      "hasEn": false,
+      "hasJa": false,
+      "blockCount": 0,
+      "enUrl": "https://istio.io/latest/docs/",
+      "notes": "外部公式ドキュメント（Istio & Envoy Official Documentation (CNCF)）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。"
+    },
+    {
+      "id": "karpenter",
+      "name": "Karpenter",
+      "category": "ecosystem",
+      "hasEn": false,
+      "hasJa": false,
+      "blockCount": 0,
+      "enUrl": "https://karpenter.sh/docs/",
+      "notes": "外部公式ドキュメント（Karpenter Official Documentation (CNCF)）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。"
     }
   ]
 }

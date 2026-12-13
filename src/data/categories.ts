@@ -73,6 +73,15 @@ export const CATEGORIES: CategoryMeta[] = [
     description: 'CRDとOperatorによるAPI拡張、所有者参照のGC、宣言的運用ワークフロー',
     box: { x: 740, y: 780, w: 460, h: 310 },
   },
+  {
+    id: 'ecosystem',
+    name: 'CNCF Ecosystem',
+    jaName: 'エコシステム・周辺デファクト',
+    color: '#0f766e',
+    tint: '#e2f5f2',
+    description: 'GitOps・パッケージ管理・可観測性・証明書/Secret連携・eBPF CNI・ノードオートスケール等の定番拡張群',
+    box: { x: 1240, y: 856, w: 660, h: 390 },
+  },
 ];
 
 export const CATEGORY_MAP = Object.fromEntries(

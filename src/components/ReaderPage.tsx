@@ -459,13 +459,32 @@ export function ReaderPage({
                     </div>
                   </div>
 
-                  {docSearch.trim() && (
-                    <p className="muted" style={{ marginBottom: 10 }}>
-                      一致ブロック: <strong>{filteredBlocks.length}</strong> / {docData.blocks.length}
-                    </p>
-                  )}
+                  {docData.blocks.length === 0 ? (
+                    <div className="guide-card" style={{ marginTop: 12 }}>
+                      <h2>外部公式ドキュメント（CNCF エコシステム）</h2>
+                      <p>
+                        この項目は Kubernetes コア（<code>kubernetes/website</code>）外の CNCF エコシステムプロジェクトです。著作権・最新性の観点から本文の自動転載は行わず、独自ガイドと公式ドキュメントへの直接リンクを提供しています。
+                      </p>
+                      <a
+                        href={node.docs.enUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-primary open-reader-btn"
+                        style={{ maxWidth: 340, textDecoration: 'none' }}
+                      >
+                        <ExternalLink size={15} />
+                        {node.docs.externalSource ?? '公式ドキュメントを開く'}
+                      </a>
+                    </div>
+                  ) : (
+                    <>
+                      {docSearch.trim() && (
+                        <p className="muted" style={{ marginBottom: 10 }}>
+                          一致ブロック: <strong>{filteredBlocks.length}</strong> / {docData.blocks.length}
+                        </p>
+                      )}
 
-                  <div className="bilingual-layout">
+                      <div className="bilingual-layout">
                     <nav className="toc-sidebar" aria-label="セクション目次">
                       <h3>目次 ({tocHeadings.length})</h3>
                       {tocHeadings.length === 0 ? (
@@ -610,6 +629,8 @@ export function ReaderPage({
                       })}
                     </div>
                   </div>
+                    </>
+                  )}
                 </>
               )}
             </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FileCheck2,
   Info,
+  Layers,
   Maximize,
   Minimize,
   Route,
@@ -10,6 +11,8 @@ import {
 } from 'lucide-react';
 import {
   CATEGORIES,
+  CORE_NODE_COUNT,
+  ECOSYSTEM_NODE_COUNT,
   EDGES,
   GUIDED_FLOWS,
   NODE_MAP,
@@ -56,6 +59,7 @@ export function App() {
   const [activeCategory, setActiveCategory] = useState<CategoryId | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('all');
   const [edgeMode, setEdgeMode] = useState<EdgeMode>('related');
+  const [showEcosystem, setShowEcosystem] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [coverageOpen, setCoverageOpen] = useState(false);
   const [noticesOpen, setNoticesOpen] = useState(false);
@@ -206,10 +210,29 @@ export function App() {
     }
   };
 
+  const visibleCategories = useMemo(
+    () => (showEcosystem ? CATEGORIES : CATEGORIES.filter((c) => c.id !== 'ecosystem')),
+    [showEcosystem]
+  );
+
+  const visibleNodesCount = showEcosystem ? NODES.length : CORE_NODE_COUNT;
+
+  const visibleEdgesCount = useMemo(() => {
+    if (showEcosystem) return EDGES.length;
+    return EDGES.filter(
+      (e) =>
+        NODE_MAP[e.from]?.category !== 'ecosystem' &&
+        NODE_MAP[e.to]?.category !== 'ecosystem'
+    ).length;
+  }, [showEcosystem]);
+
   const startFlow = (flow: GuidedFlow) => {
     setActiveTroubleshoot(null);
     setViewMode('all');
     setActiveCategory(null);
+    if (flow.steps.some((s) => NODE_MAP[s.nodeId]?.category === 'ecosystem')) {
+      setShowEcosystem(true);
+    }
     setActiveFlow(flow);
     setFlowStepIndex(0);
     if (flow.steps[0]) {
@@ -258,8 +281,8 @@ export function App() {
             <span className="app-badge">CC BY 4.0 対訳対応</span>
           </div>
           <div className="muted app-stats">
-            {NODES.length} ノード · {EDGES.length} 関係 · {CATEGORIES.length} カテゴリ
-            {coverage ? ` · 公式日英対訳 ${coverage.jaCount}/${coverage.totalNodes}` : ''}
+            {visibleNodesCount} ノード · {visibleEdgesCount} 関係 · {visibleCategories.length} カテゴリ
+            {coverage ? ` · 公式日英対訳 ${coverage.jaCount}/${coverage.enCount}` : ''}
             {learnedIds.size > 0 ? ` · 学習済 ${learnedIds.size}/${NODES.length}` : ''}
           </div>
         </div>
@@ -376,6 +399,33 @@ export function App() {
                   <Stethoscope size={14} />
                   トラブル逆引き
                 </button>
+                <button
+                  type="button"
+                  className={`special-mode-btn eco-mode-btn ${showEcosystem ? 'active' : ''}`}
+                  title="CNCF エコシステム拡張 12 ノードの表示を切り替え"
+                  onClick={() => {
+                    const next = !showEcosystem;
+                    setShowEcosystem(next);
+                    if (!next) {
+                      if (activeCategory === 'ecosystem') {
+                        setActiveCategory(null);
+                        setViewMode('all');
+                      }
+                      if (selectedId && NODE_MAP[selectedId]?.category === 'ecosystem') {
+                        setSelectedId('deployment');
+                      }
+                      if (
+                        activeFlow &&
+                        activeFlow.steps.some((s) => NODE_MAP[s.nodeId]?.category === 'ecosystem')
+                      ) {
+                        setActiveFlow(null);
+                      }
+                    }
+                  }}
+                >
+                  <Layers size={14} />
+                  エコシステム {showEcosystem ? `ON (+${ECOSYSTEM_NODE_COUNT})` : 'OFF'}
+                </button>
               </div>
 
               <div className="toolbar-group">
@@ -412,8 +462,8 @@ export function App() {
                   handleSelectCategory((e.target.value || null) as CategoryId | null)
                 }
               >
-                <option value="">すべてのカテゴリ ({NODES.length})</option>
-                {CATEGORIES.map((c) => (
+                <option value="">すべてのカテゴリ ({visibleNodesCount})</option>
+                {visibleCategories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} ({categoryCounts[c.id] ?? 0})
                   </option>
@@ -467,9 +517,9 @@ export function App() {
                   <span>All Resources</span>
                   <span className="cat-sub">すべての領域</span>
                 </span>
-                <span className="count">{NODES.length}</span>
+                <span className="count">{visibleNodesCount}</span>
               </button>
-              {CATEGORIES.map((cat) => (
+              {visibleCategories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
@@ -489,6 +539,7 @@ export function App() {
             <KnowledgeGraph
               viewMode={viewMode}
               edgeMode={edgeMode}
+              showEcosystem={showEcosystem}
               selectedId={selectedId}
               activeCategory={activeCategory}
               activeFlow={activeFlow}

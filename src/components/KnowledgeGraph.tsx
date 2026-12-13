@@ -12,6 +12,7 @@ const NODE_H = 54;
 interface KnowledgeGraphProps {
   viewMode: ViewMode;
   edgeMode: EdgeMode;
+  showEcosystem: boolean;
   selectedId: string | null;
   activeCategory: CategoryId | null;
   activeFlow: GuidedFlow | null;
@@ -28,6 +29,7 @@ interface KnowledgeGraphProps {
 export function KnowledgeGraph({
   viewMode,
   edgeMode,
+  showEcosystem,
   selectedId,
   activeCategory,
   activeFlow,
@@ -45,11 +47,26 @@ export function KnowledgeGraph({
   const [dragging, setDragging] = useState(false);
   const dragOrigin = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
 
+  const displayCategories = useMemo(
+    () => (showEcosystem ? CATEGORIES : CATEGORIES.filter((c) => c.id !== 'ecosystem')),
+    [showEcosystem]
+  );
+
+  const displayNodes = useMemo(
+    () => (showEcosystem ? NODES : NODES.filter((n) => n.category !== 'ecosystem')),
+    [showEcosystem]
+  );
+
+  const displayNodeSet = useMemo(
+    () => new Set(displayNodes.map((n) => n.id)),
+    [displayNodes]
+  );
+
   const worldBounds = useMemo(() => {
-    const maxX = Math.max(...CATEGORIES.map((c) => c.box.x + c.box.w)) + 20;
-    const maxY = Math.max(...CATEGORIES.map((c) => c.box.y + c.box.h)) + 20;
+    const maxX = Math.max(...displayCategories.map((c) => c.box.x + c.box.w)) + 20;
+    const maxY = Math.max(...displayCategories.map((c) => c.box.y + c.box.h)) + 20;
     return { minX: 20, minY: 20, maxX, maxY };
-  }, []);
+  }, [displayCategories]);
 
   // Flow step node index map
   const flowStepMap = useMemo(() => {
@@ -74,6 +91,7 @@ export function KnowledgeGraph({
     if (!selectedId) return { connectedNodeIds: nodeIds, connectedEdgeIdx: edgeIdx };
     nodeIds.add(selectedId);
     EDGES.forEach((e, idx) => {
+      if (!displayNodeSet.has(e.from) || !displayNodeSet.has(e.to)) return;
       if (e.from === selectedId || e.to === selectedId) {
         nodeIds.add(e.from);
         nodeIds.add(e.to);
@@ -81,12 +99,12 @@ export function KnowledgeGraph({
       }
     });
     return { connectedNodeIds: nodeIds, connectedEdgeIdx: edgeIdx };
-  }, [selectedId]);
+  }, [selectedId, displayNodeSet]);
 
   const searchHits = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
-    return NODES.filter((n) => {
+    return displayNodes.filter((n) => {
       const cat = CATEGORY_MAP[n.category];
       return (
         n.name.toLowerCase().includes(q) ||
@@ -98,7 +116,7 @@ export function KnowledgeGraph({
         n.summary.some((s) => s.toLowerCase().includes(q))
       );
     });
-  }, [searchQuery]);
+  }, [searchQuery, displayNodes]);
 
   const fitBounds = useCallback((minX: number, minY: number, maxX: number, maxY: number) => {
     const el = stageRef.current;
@@ -273,10 +291,15 @@ export function KnowledgeGraph({
     if (edgeMode === 'none') return [];
     if (activeTroubleshoot) {
       return EDGES.map((edge, idx) => ({ edge, idx })).filter(
-        ({ edge }) => troubleshootSet.has(edge.from) && troubleshootSet.has(edge.to)
+        ({ edge }) =>
+          displayNodeSet.has(edge.from) &&
+          displayNodeSet.has(edge.to) &&
+          troubleshootSet.has(edge.from) &&
+          troubleshootSet.has(edge.to)
       );
     }
     return EDGES.map((edge, idx) => ({ edge, idx })).filter(({ edge, idx }) => {
+      if (!displayNodeSet.has(edge.from) || !displayNodeSet.has(edge.to)) return false;
       if (edgeMode === 'related') {
         if (selectedId) return connectedEdgeIdx.has(idx);
         if (activeCategory) {
@@ -288,7 +311,7 @@ export function KnowledgeGraph({
       }
       return true;
     });
-  }, [activeFlow, activeTroubleshoot, troubleshootSet, edgeMode, selectedId, activeCategory, connectedEdgeIdx]);
+  }, [activeFlow, activeTroubleshoot, troubleshootSet, displayNodeSet, edgeMode, selectedId, activeCategory, connectedEdgeIdx]);
 
   const computeEdgePath = (fromNode: K8sNode, toNode: K8sNode, extraBend = 1) => {
     const x1 = fromNode.x + NODE_W / 2;
@@ -330,7 +353,9 @@ export function KnowledgeGraph({
       {viewMode === 'list' ? (
         <div className="stage-overlay">
           <div className="list-grid">
-            {NODES.filter((n) => !activeCategory || n.category === activeCategory).map((n) => {
+            {displayNodes
+              .filter((n) => !activeCategory || n.category === activeCategory)
+              .map((n) => {
               const cat = CATEGORY_MAP[n.category];
               const learned = learnedIds.has(n.id);
               return (
@@ -412,7 +437,7 @@ export function KnowledgeGraph({
 
             <g transform={`translate(${transform.x}, ${transform.y}) scale(${transform.k})`}>
               {/* Category Boxes */}
-              {CATEGORIES.map((cat) => {
+              {displayCategories.map((cat) => {
                 const dimmed =
                   !activeFlow &&
                   !activeTroubleshoot &&
@@ -556,7 +581,7 @@ export function KnowledgeGraph({
 
               {/* Nodes */}
               <g>
-                {NODES.map((node) => {
+                {displayNodes.map((node) => {
                   const cat = CATEGORY_MAP[node.category];
                   const selected = selectedId === node.id;
                   const dimmed = isNodeDimmed(node);

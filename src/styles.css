@@ -1446,3 +1446,21 @@ mark {
     grid-template-columns: 1fr;
   }
 }
+
+/* Ecosystem Mode Toggle Button */
+.eco-mode-btn {
+  border-color: #99d5cc;
+  background: #eaf8f5;
+  color: #0f5f58;
+}
+
+.eco-mode-btn:hover:not(:disabled) {
+  background: #d7f1ec;
+  border-color: #6cc0b4;
+}
+
+.eco-mode-btn.active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fffdf8;
+}

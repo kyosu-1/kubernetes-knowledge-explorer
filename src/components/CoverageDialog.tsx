@@ -17,14 +17,15 @@ export function CoverageDialog({
   onSelectNode,
 }: CoverageDialogProps) {
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<'all' | 'both' | 'en-only'>('all');
+  const [filter, setFilter] = useState<'all' | 'both' | 'en-only' | 'external'>('all');
 
   const rows = useMemo(() => {
     if (!coverage) return [];
     const q = query.trim().toLowerCase();
     return coverage.entries.filter((e) => {
       if (filter === 'both' && !(e.hasEn && e.hasJa)) return false;
-      if (filter === 'en-only' && e.hasJa) return false;
+      if (filter === 'en-only' && !(e.hasEn && !e.hasJa)) return false;
+      if (filter === 'external' && e.hasEn) return false;
       if (!q) return true;
       return (
         e.name.toLowerCase().includes(q) ||
@@ -65,6 +66,7 @@ export function CoverageDialog({
             <option value="all">すべて表示</option>
             <option value="both">日英対訳あり</option>
             <option value="en-only">英語原文のみ</option>
+            <option value="external">外部公式リンク（エコシステム）</option>
           </select>
         </div>
 
@@ -108,12 +110,12 @@ export function CoverageDialog({
                     </td>
                     <td>
                       <span className={row.hasEn ? 'pill-ok' : 'pill-none'}>
-                        {row.hasEn ? '収録' : '未収録'}
+                        {row.hasEn ? '収録' : '外部リンク'}
                       </span>
                     </td>
                     <td>
                       <span className={row.hasJa ? 'pill-ok' : 'pill-none'}>
-                        {row.hasJa ? '収録' : '英語のみ'}
+                        {row.hasJa ? '収録' : row.hasEn ? '英語のみ' : '独自ガイド'}
                       </span>
                     </td>
                     <td style={{ fontVariantNumeric: 'tabular-nums' }}>{row.blockCount}</td>

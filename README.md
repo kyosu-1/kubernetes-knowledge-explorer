@@ -6,19 +6,19 @@ Kubernetes の主要リソース・コンポーネント・設計パターンを
 
 ## 主な機能
 
-- **インタラクティブ・ナレッジグラフ（60 ノード / 8 カテゴリ / 100 関係）**
-  - Control Plane、Node & Runtime、Workloads、Networking、Storage & Config、Security & Access、Scheduling & Scaling、Extensibility & Ops を俯瞰
+- **インタラクティブ・ナレッジグラフ（72 ノード / 9 カテゴリ / 130 関係）**
+  - コア 60 ノード（Control Plane、Node & Runtime、Workloads、Networking、Storage & Config、Security & Access、Scheduling & Scaling、Extensibility & Ops）に加え、**CNCF エコシステム層 12 ノード（Helm / Kustomize / Argo CD / Metrics Server / Prometheus / OpenTelemetry / cert-manager / External Secrets / Kyverno・OPA / Cilium / Istio・Envoy / Karpenter）を ON/OFF トグルで重ねて表示**可能
   - ノードクリックで接続されている関連リソースと関係ラベル（所有・制御・参照・拡張など）をハイライト
   - 全体 / カテゴリ別 / 関連仕様 / 一覧の4モード切替、パン・ズーム、インクリメンタル検索（`/`）、学習済みチェック（`localStorage` 保存）
-- **シナリオ・経路ツアー（Guided Flows）＆ トラブル逆引き（Troubleshooting Finder）**
-  - `kubectl apply` から Pod 起動、外部リクエスト到達、PVC 動的プロビジョニング、無停止デプロイ、多層防御セキュリティの5大経路をグラフ上でステップ解説
+- **シナリオ・経路ツアー（7 ツアー）＆ トラブル逆引き（6 症状）**
+  - `kubectl apply` から Pod 起動、外部リクエスト到達、PVC 動的プロビジョニング、無停止デプロイ、多層防御セキュリティ、GitOps・Secret同期・TLS自動化、HPA×Karpenter 2層オートスケールの7大経路をグラフ上でステップ解説
   - `Pending` / `CrashLoopBackOff・OOMKilled` / `Service疎通不可` / `Ingress 5xx` / `Terminating固着` / `403・Admission拒否` から確認ノードと切り分けコマンドを逆引き
 - **実務向け詳細ガイド**
-  - 日本語要点解説・実務でのつまずきポイント（Pitfalls）・迷いやすい比較表（Deployment vs StatefulSet vs DaemonSet、Gateway API vs Ingress 等）
-  - Mermaid によるアーキテクチャ図・シーケンス図（16図解）
-  - コピー可能な最小 YAML マニフェスト例・よく使う `kubectl` コマンド集
+  - 日本語要点解説・実務でのつまずきポイント（Pitfalls）・迷いやすい比較表（8種類：Deployment vs StatefulSet vs DaemonSet、Gateway API vs Ingress、Helm vs Kustomize vs Argo CD、CEL vs Kyverno vs OPA 等）
+  - Mermaid によるアーキテクチャ図・シーケンス図（19図解）
+  - コピー可能な最小 YAML マニフェスト例・よく使う `kubectl` / CLI コマンド集
 - **公式ドキュメント日英対訳リーダー（CC BY 4.0）**
-  - `kubernetes/website` の英語原文（60/60）および公式日本語訳（56/60）をノードごとの静的 JSON としてオンデマンド読み込み
+  - `kubernetes/website` の英語原文（62件）および公式日本語訳（58件）をノードごとの静的 JSON としてオンデマンド読み込み（外部 CNCF エコシステム10項目は公式リンク＋独自ガイドを提供）
   - Markdown インライン整形、日英並置 / 日本語のみ / 英語のみ切替、目次ジャンプ、文書内検索、ブラウザ保存（`localStorage`）の段落メモ機能
 
 ## 開発・ビルド

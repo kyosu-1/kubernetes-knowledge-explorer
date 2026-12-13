@@ -14,6 +14,7 @@ async function loadNodeEntries() {
   const files = [
     path.join(ROOT, 'src', 'data', 'nodes-core.ts'),
     path.join(ROOT, 'src', 'data', 'nodes-infra.ts'),
+    path.join(ROOT, 'src', 'data', 'nodes-ecosystem.ts'),
   ];
   const entries = [];
   for (const file of files) {
@@ -24,11 +25,12 @@ async function loadNodeEntries() {
       const id = block.match(/^([^']+)'/)?.[1];
       const name = block.match(/name:\s*'([^']+)'/)?.[1];
       const category = block.match(/category:\s*'([^']+)'/)?.[1];
-      const docSlug = block.match(/docSlug:\s*'([^']+)'/)?.[1];
+      const docSlug = block.match(/docSlug:\s*'([^']*)'/)?.[1] ?? '';
       const enUrl = block.match(/enUrl:\s*'([^']+)'/)?.[1];
       const jaUrl = block.match(/jaUrl:\s*'([^']+)'/)?.[1];
-      if (id && name && docSlug && enUrl) {
-        entries.push({ id, name, category, docSlug, enUrl, jaUrl });
+      const externalSource = block.match(/externalSource:\s*'([^']+)'/)?.[1];
+      if (id && name && enUrl) {
+        entries.push({ id, name, category, docSlug, enUrl, jaUrl, externalSource });
       }
     }
   }
@@ -359,7 +361,7 @@ async function main() {
 
   // Cache by docSlug so nodes sharing a doc page don't refetch
   const slugCache = new Map();
-  const uniqueSlugs = [...new Set(entries.map((e) => e.docSlug))];
+  const uniqueSlugs = [...new Set(entries.map((e) => e.docSlug).filter(Boolean))];
 
   await runWithConcurrency(uniqueSlugs, 6, async (slug) => {
     const [enRes, jaRes] = await Promise.all([
@@ -395,6 +397,8 @@ async function main() {
       ? `kubernetes/website 公式英語原文・公式日本語訳からブロック抽出（${blocks.length}ブロック）。表示用にHugoショートコードの簡略化・セクション単位アラインメントを実施。`
       : hasEn
       ? `kubernetes/website 公式英語原文のみ収録（${blocks.length}ブロック）。日本語公式ページは未翻訳または別構成のため英語原文と独自日本語解説を表示。`
+      : entry.externalSource
+      ? `外部公式ドキュメント（${entry.externalSource}）。本文転載は行わず、独自解説・図解・YAMLと公式リンクを提供。`
       : '本文未収録。公式ドキュメントリンクを参照してください。';
 
     const docData = {
